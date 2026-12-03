@@ -739,7 +739,75 @@ async function connectBLE(){
   try{ const r = await TankMidi.connectBluetooth({address: dev.deviceId, name: dev.name || "Tank-G"}); Object.assign(Tank, {kind:"ble", name:r.name || "Tank-G", mode:"ble"}); setConn(); }
   catch(e){ throw {pt: errText(e, "Não deu para abrir o MIDI por Bluetooth. Tente pelo cabo.")}; }
 }
-async function disconnectTank(){ try{ if(TankMidi) await TankMidi.disconnect(); }catch(e){} Tank.kind = null; setConn(); }
+/* MK300 pelo Bluetooth: abre o aparelho, lista o que ele oferece e escuta tudo o que ele manda.
+   Se tiver o serviço padrão de Bluetooth MIDI, usa o MIDI do Android (dá para mandar e receber);
+   se não tiver, fica ouvindo direto as características do aparelho (só captura). */
+const BLE_MIDI_SVC = "03b80e5a-ede8-4b33-a751-6ce34ec4c700";
+const GATT = {deviceId:null, subs:[], writes:[]};
+const bleHex = v => (typeof v === "string" ? v.replace(/[^0-9a-f]/gi, "").replace(/(..)(?=.)/g, "$1 ").toUpperCase() : "");
+async function connectBLE_MK(){
+  if(!TankMidi || !BLE) throw {pt:"A conexão com a pedaleira funciona no app Timbre Certo instalado no Android."};
+  try{ await BLE.initialize({androidNeverForLocation:true}); }
+  catch(e){ throw {pt:"Libere o Bluetooth (dispositivos próximos) para o Timbre Certo e ligue o Bluetooth do celular."}; }
+  let dev;
+  try{ dev = await BLE.requestDevice({}); }
+  catch(e){ throw {pt:"Nenhum aparelho escolhido. Ligue o Bluetooth da MK300 (segure GLOB até a luz piscar) e escolha ela na lista. Se aparecer duas vezes, tente a outra."}; }
+  const id = dev.deviceId, name = dev.name || "MK300";
+  Diag.add("in", `--- Bluetooth: ${name} (${id}) ---`);
+  let svcs = [];
+  try{
+    await BLE.connect({deviceId:id, timeout:15000});
+    const r = await BLE.getServices({deviceId:id});
+    svcs = (r && r.services) || [];
+    svcs.forEach(sv => {
+      Diag.add("in", `serviço ${sv.uuid}`);
+      (sv.characteristics || []).forEach(c => { const p = c.properties || {}; Diag.add("in", `  carac ${c.uuid} [${Object.keys(p).filter(k => p[k]).join(",")}]`); });
+    });
+  }catch(e){
+    try{ await BLE.disconnect({deviceId:id}); }catch(_){}
+    throw {pt:"A MK300 não aceitou a conexão. Feche o app M-EFCS (ele prende o Bluetooth da pedaleira), desligue e ligue o Bluetooth da MK300 e tente de novo."};
+  }
+  // 1) Bluetooth MIDI padrão
+  if(svcs.some(sv => str(sv.uuid).toLowerCase() === BLE_MIDI_SVC)){
+    try{ await BLE.disconnect({deviceId:id}); }catch(_){}
+    await sleep(400);
+    try{
+      const r = await TankMidi.connectBluetooth({address:id, name});
+      Object.assign(Tank, {kind:"ble", name:r.name || name, mode:"ble"}); setConn();
+      Diag.add("in", "Bluetooth MIDI aberto: dá para mandar e receber.");
+      return;
+    }catch(e){
+      Diag.add("in", `MIDI do Android falhou (${errText(e, "")}); vou ouvir direto.`);
+      await BLE.connect({deviceId:id, timeout:15000});
+    }
+  }
+  // 2) Escuta direta (GATT)
+  GATT.deviceId = id; GATT.subs = []; GATT.writes = [];
+  for(const sv of svcs){
+    if(/^0000180[01]-/.test(str(sv.uuid))) continue; // serviços genéricos do Bluetooth
+    for(const c of (sv.characteristics || [])){
+      const p = c.properties || {};
+      if(p.write || p.writeWithoutResponse) GATT.writes.push({service:sv.uuid, characteristic:c.uuid, noResp: !p.write});
+      if(!(p.notify || p.indicate)) continue;
+      try{
+        const key = `notification|${id}|${sv.uuid}|${c.uuid}`;
+        const h = Cap.addListener("BluetoothLe", key, ev => {
+          const v = ev && (ev.value !== undefined ? ev.value : ev);
+          Diag.lastIn = Date.now(); Diag.add("in", `[${str(c.uuid).slice(4,8)}] ${bleHex(v)}`); renderDiag();
+        });
+        GATT.subs.push(h);
+        await BLE.startNotifications({deviceId:id, service:sv.uuid, characteristic:c.uuid});
+        Diag.add("in", `ouvindo ${c.uuid}`);
+      }catch(e){ Diag.add("in", `não deu para ouvir ${c.uuid}: ${errText(e, "")}`); }
+    }
+  }
+  Object.assign(Tank, {kind:"ble", name, mode:"ble-gatt"}); setConn();
+}
+async function disconnectTank(){
+  try{ if(Tank.mode === "ble-gatt" && GATT.deviceId){ GATT.subs.forEach(h => { try{ h.remove(); }catch(_){} }); await BLE.disconnect({deviceId:GATT.deviceId}); GATT.deviceId = null; } }catch(e){}
+  try{ if(TankMidi) await TankMidi.disconnect(); }catch(e){}
+  Tank.kind = null; Tank.mode = ""; setConn();
+}
 async function sendAll(msgs){
   if(!Tank.kind) throw {pt:"Conecte a Tank-G primeiro."};
   Tank.busy++;
@@ -1014,14 +1082,14 @@ function mkSendHTML(){
     <h3><i class="dot${conn ? " on" : ""}"></i>Mandar para a MK300 (em construção)</h3>
     <p class="send-msg">Ainda não dá para mandar o timbre sozinho: a M-VAVE não publicou o "idioma" MIDI da MK300. Por enquanto monte pelo painel acima. Para liberar o envio automático, faça uma captura e me mande:</p>
     <ol class="steps">
-      <li class="${conn ? "done" : ""}"><b>Conecte</b> a MK300 ao celular com cabo USB-C que passe dados (feche o app M-EFCS antes).</li>
+      <li class="${conn ? "done" : ""}"><b>Conecte pelo Bluetooth:</b> feche o app M-EFCS (ele prende a pedaleira), ligue o Bluetooth da MK300 segurando GLOB até a luz piscar e toque no botão abaixo. Não precisa parear nas configurações do Android.</li>
       <li><b>Toque em "Perguntar identidade"</b> e depois em "Ir para o preset".</li>
       <li><b>Mexa uma coisa por vez</b> na MK300 (gire o GAIN do AMP, troque o amp, ligue e desligue um módulo, salve um preset). Depois de cada uma, escreva o que fez e toque em Marcar.</li>
       <li><b>Toque em "Copiar captura"</b> e cole na conversa comigo.</li>
     </ol>
     <div class="send-row" ${conn ? 'style="display:none"' : ""}>
-      <button class="btn primary" type="button" data-act="usb">Conectar pelo cabo USB</button>
-      <button class="btn" type="button" data-act="ble">Conectar pelo Bluetooth</button>
+      <button class="btn primary" type="button" data-act="ble">Conectar pelo Bluetooth</button>
+      <button class="btn" type="button" data-act="usb">Pelo cabo USB</button>
     </div>
     <div class="send-row" ${conn ? "" : 'style="display:none"'}>
       <button class="btn" type="button" data-act="mkid">Perguntar identidade</button>
@@ -1032,7 +1100,7 @@ function mkSendHTML(){
       <input id="mkMark" type="text" placeholder="O que você mexeu? Ex.: GAIN do amp de 50 para 80" style="flex:1;min-width:200px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px">
       <button class="btn" type="button" data-act="mkmark">Marcar</button>
     </div>
-    <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada: ${esc(Tank.name)}. ${Diag.heard() ? "A MK300 está mandando mensagens." : "Nenhuma mensagem da MK300 ainda."}` : "Ainda não conectada.")}</p>
+    <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada${Tank.kind === "ble" ? " pelo Bluetooth" : " pelo cabo"}${Tank.mode === "ble-gatt" ? " (só escuta)" : ""}: ${esc(Tank.name)}. ${Diag.heard() ? "A MK300 está mandando mensagens." : "Nenhuma mensagem da MK300 ainda."}` : "Ainda não conectada.")}</p>
     ${conn ? `<details class="diag" id="diagBox" open><summary>Captura (${Diag.lines.length} linhas)</summary>
       <pre id="diagLog">${esc(Diag.lines.slice(-40).join("\n") || "Nada ainda.")}</pre>
       <button class="btn" type="button" data-act="copylog">Copiar captura</button></details>` : ""}
@@ -1583,7 +1651,10 @@ document.addEventListener("click", async ev => {
     else if(act === "copy"){ try{ await navigator.clipboard.writeText(toneText()); t.textContent = "Copiado"; setTimeout(() => t.textContent = "Copiar timbre", 1800); }catch(e){ t.textContent = "Não deu para copiar"; } }
     else if(act === "keep") keepTone();
     else if(act === "usb"){ msg(`Procurando a ${pedalName()} no cabo…`); await connectUSB(); render(); }
-    else if(act === "ble"){ msg(`Escolha a ${pedalName()} na lista do Bluetooth…`); await connectBLE(); render(); }
+    else if(act === "ble"){ msg(`Escolha a ${pedalName()} na lista do Bluetooth…`); await (isMK() ? connectBLE_MK() : connectBLE()); render(); }
+    else if((act === "mkid" || act === "mkpc") && Tank.mode === "ble-gatt"){
+      msg("Nesta conexão o app só escuta a MK300 (ela não usa o Bluetooth MIDI padrão). Pule para o passo 3: mexa na pedaleira e marque.");
+    }
     else if(act === "mkid"){
       Diag.add("out", "--- pergunta de identidade (MIDI padrão) ---");
       await TankMidi.send({data:MK_ID_REQ});
