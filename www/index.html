@@ -195,6 +195,23 @@ select{background:var(--surface);border:1px solid var(--line);border-radius:10px
 table.vals{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 table.vals td{padding:5px 0;border-bottom:1px solid var(--line)}
 table.vals td:last-child{text-align:right;font-family:var(--f-mono)}
+
+/* MK300: cadeia de módulos */
+.mk{background:linear-gradient(180deg,#1b2120,#121716);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px}
+.mk-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mk-head .model{font-family:var(--f-display);font-weight:900;font-size:26px;letter-spacing:.06em}
+.mk-head .brand{font-family:var(--f-mono);font-size:12px;color:var(--teal);letter-spacing:.1em}
+.mk-chain{display:flex;flex-wrap:wrap;gap:6px;font-family:var(--f-mono);font-size:12px}
+.mk-chain span{border:1px solid var(--line);border-radius:6px;padding:3px 7px;color:var(--muted)}
+.mk-chain span.on{border-color:var(--led);color:var(--led)}
+.mk-mods{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.mk-mod{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.mk-mod.off{opacity:.5}
+.mk-mod h4{margin:0 0 2px;display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:18px;letter-spacing:.06em}
+.mk-mod .mdl{font-family:var(--f-mono);font-size:15px;color:var(--led)}
+.mk-mod .why{font-size:13px;color:var(--muted);margin:4px 0 6px}
+.mk-mod .bar{grid-template-columns:86px 1fr 66px}
+.mk-mod .warn{font-size:12px;color:var(--warn)}
 details summary{cursor:pointer;color:var(--muted);font-size:14px}
 
 /* salvos */
@@ -325,7 +342,7 @@ footer{margin-top:48px;color:#6c7a75;font-size:13px;max-width:75ch}
       <div class="sgrid" id="sgrid"></div>
     </div>
     <footer>
-    O app pesquisa na internet o equipamento e as configurações da gravação e traduz para a Tank-G com o Gemini. Ajuste no ouvido. O envio para a pedaleira usa o protocolo SysEx da Tank-G mapeado pelo projeto aberto tank-g-controller; pelo cabo USB ele foi testado, pelo Bluetooth é experimental. Capas: Apple iTunes.
+    O app pesquisa na internet o equipamento e as configurações da gravação e traduz para a sua pedaleira (MK300 ou Tank-G, em Ajustes) com o Gemini. Ajuste no ouvido. Na MK300 o timbre é montado pelo painel; o envio automático ainda depende de decifrar o protocolo dela. Capas: Apple iTunes.
     </footer>
   </section>
 
@@ -354,9 +371,16 @@ footer{margin-top:48px;color:#6c7a75;font-size:13px;max-width:75ch}
     <p class="muted" style="font-size:13px;margin:6px 0 0">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--teal)">aistudio.google.com/apikey</a>, toque em "Create API key" e copie. Fica salva só neste aparelho.</p>
     <label for="cfgModel">Modelo do Gemini</label>
     <input id="cfgModel" type="text" autocomplete="off" placeholder="gemini-2.5-flash">
+    <label for="cfgPedal">Sua pedaleira</label>
+    <select id="cfgPedal" style="width:100%">
+      <option value="mk300">M-VAVE MK300</option>
+      <option value="tankg">M-VAVE Tank-G</option>
+    </select>
+    <label for="cfgMkPreset">MK300: primeiro preset para os timbres (1 a 160)</label>
+    <input id="cfgMkPreset" type="number" min="1" max="160" step="1">
     <label for="cfgGuitar">Sua guitarra</label>
     <textarea id="cfgGuitar" rows="3"></textarea>
-    <label for="cfgBank">Banco onde gravar os timbres (1 a 9)</label>
+    <label for="cfgBank">Tank-G: banco onde gravar os timbres (1 a 9)</label>
     <input id="cfgBank" type="number" min="1" max="9" step="1">
     <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input id="cfgUsbAudio" type="checkbox" style="width:auto;margin-top:3px"><span>Deixar o som do celular sair pela Tank-G pelo cabo (para tocar junto com música do celular). Usa a conexão MIDI do Android, que pode não levar o timbre; deixe desligado se o som picotar.</span></label>
     <p class="muted" style="font-size:13px;margin:10px 0 0">A 1ª parte vai no A, a 2ª no B e a 3ª no C desse banco. O que estiver gravado lá é substituído.</p>
@@ -390,6 +414,62 @@ const PICK_SHORT = ["","Ponte","Ponte+meio","Meio","Meio+braço","Braço"];
 const LETTERS = ["A","B","C","D"];
 const DEFAULT_GUITAR = "Seizi Fun Katana Musashi HSS (canhota): humbucker cerâmico na ponte, 2 singles cerâmicos Seizi Chidori (meio e braço), chave de 5 posições, 1 volume e 2 tones, cordas .009";
 
+/* ========= Dados da MK300 =========
+   Nomes dos modelos como aparecem na tela da MK300 (lista do firmware), na ordem da pedaleira.
+   Prefixos: CL limpo, OD overdrive/crunch, DS distorção, AC violão, Bass baixo; FZ fuzz, BT boost. */
+const MK_AMPS = ["CL-UweTwins","CL-UKC30","OD-MarVM410","OD-MarVicto","DS-RandSanat","DS-MarsFD100","DS-EagleS","DS-DiselHgn","DS-EV5150Com","CL-FORTIN","CL-MessMkt","CL-CA-tweed","OD-BogSV20","DS-JuiceJIM","DS-SurSL68","BassADAtube","BassAlmbic","BassGKmb21","BassTrTrad","BasMaT501",
+  "CL-BogBlue","CL-BogSh20","DS-BogSh20+","DS-BogES20","CL-MessMk35","CL-MessStar","DS-MessDR","DS-MessDR+","CL-FenDvCom","CL-Fen65","OD-Fen65p","CL-Fen66","CL-Fen94","CL-FenRed","OD-Fenftman","CL-FenBM59","CL-FenBM67","DS-MarJpCom","OD-MarJ900","DS-MarJ900+",
+  "DS-MarJ2000","DS-Mar2555","DS-Mar59","DS-Mar69","OD-MarSV20","DS-MarSV20+","DS-CusPT50","CL-OgTB50","DS-OgRB100+","OD-TKGemCom","DS-LnyG100L","OD-SurSL68","DS-SurSL68+","CL-SurBr35","DS-SurBr35+","OD-EngPB2","DS-EngPB2+","DS-EngMK60","CL-Pey6534","DS-Pey6505",
+  "DS-Pey5150","OD-Sold100","DS-Sold100+","OD-SoldH25","DS-SoldH25+","CL-DieV4C2","DS-DieV4C3","OD-DieV2","CL-TwoRB","CL-TwoRC","OD-Fman100","DS-Fman100+","CL-GojaX","DS-GojaX","DS-RanllDia","DS-RanllSat","CL-MatDC30","OD-MatLG15","CL-Brit1","OD-Brit2",
+  "DS-Brit3","OD-SuperCom","CL-Magan50","OD-FenBDVL","CL-J120Com","OD-DumOD","OD-TimHson","DS-SplNito","DS-DwodNig","DS-Omga","AC-Petrucci","AC-FenRa","AC-Bens","AC-BClassic","AC-D45","BassSVTCL","BassAG751","BassAGTH","BassT21VT","BassT21VT+",
+  "BassSan1","BassSan2","BassSan3","BassMaTA","BassMaLM4","BassMaLMV","BassPJ200","BassPJ400","BassPJCUB","BassMes400","BassMes400","BassBman10","BassBman70","BassFenRum","BassDark7k","BassDarkVT","BassHiwaDR","BassHake","BassOgAD200","BassRlan"];
+// Pistas do amp real por trás de cada nome (ajudam a IA a escolher; aproximadas)
+const MK_AMP_HINT = {"CL-UweTwins":"Fender Twin","CL-UKC30":"Vox AC30","OD-MarVM410":"Marshall JVM410","OD-MarVicto":"Victory","DS-RandSanat":"Randall Satan","DS-MarsFD100":"Marshall AFD100 (Slash)","DS-EagleS":"ENGL Savage","DS-DiselHgn":"Diezel Hagen","DS-EV5150Com":"EVH 5150 III","CL-FORTIN":"Fortin","CL-MessMkt":"Mesa Mark IV","CL-CA-tweed":"Fender Tweed","OD-BogSV20":"Bogner Shiva","DS-JuiceJIM":"Orange (Jim Root)","DS-SurSL68":"Suhr SL68 (Plexi moderno)",
+  "CL-BogBlue":"Bogner Ecstasy azul","CL-BogSh20":"Bogner Shiva limpo","DS-BogSh20+":"Bogner Shiva drive","DS-BogES20":"Bogner Ecstasy","CL-MessMk35":"Mesa Mark V 35","CL-MessStar":"Mesa Lone Star","DS-MessDR":"Mesa Dual Rectifier","DS-MessDR+":"Mesa Dual Rectifier mais ganho","CL-FenDvCom":"Fender Deville","CL-Fen65":"Fender '65 (Deluxe/Twin)","OD-Fen65p":"Fender '65 forçado","CL-Fen66":"Fender '66","CL-Fen94":"Fender '94","CL-FenRed":"Fender Twin Red Knob","OD-Fenftman":"Fender crunch","CL-FenBM59":"Fender Bassman '59","CL-FenBM67":"Fender Bassman '67",
+  "DS-MarJpCom":"Marshall","OD-MarJ900":"Marshall JCM900","DS-MarJ900+":"Marshall JCM900 mais ganho","DS-MarJ2000":"Marshall JCM2000/DSL","DS-Mar2555":"Marshall Silver Jubilee","DS-Mar59":"Marshall Super Lead '59 (Plexi)","DS-Mar69":"Marshall '69 (Plexi)","OD-MarSV20":"Marshall SV20 (Plexi)","DS-MarSV20+":"Marshall SV20 forçado","CL-OgTB50":"Orange","DS-OgRB100+":"Orange Rockerverb","DS-LnyG100L":"Laney GH100L","OD-SurSL68":"Suhr SL68","DS-SurSL68+":"Suhr SL68 mais ganho","CL-SurBr35":"Suhr Badger","DS-SurBr35+":"Suhr Badger drive",
+  "OD-EngPB2":"ENGL Powerball II","DS-EngPB2+":"ENGL Powerball II mais ganho","DS-EngMK60":"ENGL","CL-Pey6534":"Peavey 6534+","DS-Pey6505":"Peavey 6505","DS-Pey5150":"Peavey 5150","OD-Sold100":"Soldano SLO-100","DS-Sold100+":"Soldano SLO-100 lead","OD-SoldH25":"Soldano Hot Rod 25","DS-SoldH25+":"Soldano Hot Rod lead","CL-DieV4C2":"Diezel VH4 canal 2","DS-DieV4C3":"Diezel VH4 canal 3","OD-DieV2":"Diezel","CL-TwoRB":"Two-Rock","CL-TwoRC":"Two-Rock","OD-Fman100":"Friedman BE-100","DS-Fman100+":"Friedman BE-100 mais ganho",
+  "DS-RanllDia":"Randall Diavlo","DS-RanllSat":"Randall Satan","CL-MatDC30":"Matchless DC-30","OD-MatLG15":"Matchless Lightning","CL-Brit1":"britânico limpo","OD-Brit2":"britânico crunch","DS-Brit3":"britânico distorção","CL-Magan50":"Magnatone","OD-FenBDVL":"Fender Blues Deluxe","CL-J120Com":"Roland JC-120","OD-DumOD":"Dumble Overdrive Special","DS-SplNito":"Splawn Nitro"};
+const MK_CABS = ["ENGLProV30s","Sperimental","Juice4x12V30","Mess Bog","FdChamp","FdPrJunir","Mar960BV30","DizzlV30","Electrovoice","MessRectv30","TwinJensenC","TwedDlx1x12","FdShowman","J120Rolnd","AC30Silvers","BassAguila25","BassJensen10","BassStudio22","BassAmpg410","BassEDN300",
+  "FenTwed","FenChap","FenDelu","FenBface","FenMnTw","FenTwin","FenBman","FenPrin2","FenProJ","FenTChap","MessOS","MessBRO","MessIM24","MessREC","MessStdio","MessStito","MessNom","Mar60","Mar36","MarMG15R",
+  "MarJ2000","MarMfour","MarPlx","MarVal4","MarVal2","MarVS412","ENG412","ENG412+","ENG412P","OgP412","OgP212","OgV30","Pey5150","PeyDeBlu","PeyDeBlu+","SoldHor","SoldSC412","SoldSC212","SoldAng412","Alton212",
+  "BogUx","DieV30","FimanVt","HaBtonV","Ranll","VHTDeli","VxAc15","VxAc30","CeleAt","CeleBlue","AC-CeCrm","AC-CeVine","AC-EmG112","AC-EmG212","AC-Se210","AC-SeTV20","AC-SeGol","AC-SeVin","AC-CateEx","AC-CateFw",
+  "BassAm210","BassAm410","BassAm810","BassSR15","BassPeyTS","BassEbPro","BassHake","BassTcBc","BassSuns","BassMessRR","BassCeleV","BassSunVin","BassEleVoEv","BassOgPPC","BassEdn","BassMaMM","BassAshMag","BassGKbx","BassRlanMc","BassUdio"];
+const MK_DS = ["OD-BDTWOOW","OD-ONEE","OD-THREEE","OD-SDONEE","OD-AngChar","OD-DarkF","OD-DarkF+","OD-KlonC","OD-MrSug","OD-TSTenn","OD-XBBP","OD-Eight0E","OD-Mvave1","OD-Mvave2","OD-ProRat","DS-ONEE","DS-DATWOO","DS-MZTWOO","DS-HMTWOO","DS-MLTWOO",
+  "DS-MTTWOO","DS-ONEEW","DS-DodG69","DS-Mvave","DS-WalALH","FZ-FIVEE","FZ-TFourr","FZ-BigMff","BT-FBTWOO","BT-Mvave","BOD-BTK","BOD-BTK+","BOD-GuyFlip","BOD-Ffd2M","BOD-DCXX","BFZ-MxrrD","BFZ-EhxxGB","BFZ-ImppS2","BBT-Sat4HA","BBT-StuMin"];
+const MK_DS_HINT = {"OD-BDTWOOW":"Boss BD-2W Blues Driver","OD-ONEE":"Boss OD-1","OD-THREEE":"Boss OD-3","OD-SDONEE":"Boss SD-1","OD-AngChar":"Angry Charlie","OD-DarkF":"Dark Fire","OD-KlonC":"Klon Centaur","OD-MrSug":"Mr. Sugar","OD-TSTenn":"Ibanez Tube Screamer TS10","OD-XBBP":"Xotic BB Preamp","OD-Eight0E":"TS808","OD-ProRat":"ProCo RAT","DS-ONEE":"Boss DS-1","DS-DATWOO":"Boss DA-2","DS-MZTWOO":"Boss MT-2 / MZ-2","DS-HMTWOO":"Boss HM-2","DS-MLTWOO":"Boss ML-2","DS-MTTWOO":"Boss MT-2 Metal Zone","DS-ONEEW":"Boss DS-1W","DS-DodG69":"DOD Grunge 69","FZ-FIVEE":"Boss FZ-5","FZ-TFourr":"Fuzz Face / Tone Bender","FZ-BigMff":"EHX Big Muff","BT-FBTWOO":"Boss FB-2 boost"};
+const MK_WAH = ["X-Wah","Funk-Wah","Slide-Wah","Cry-Wah","Wah-Wah","Sense-Wah"];
+const MK_FX = ["Auto Wah","Lofi","Boost","A Boost","E Boost","B Boost","Boost ED","Compress","Compress Pro","F Compress","Octave","Ring"];
+const MK_GATE = ["Noise Gate","AI Ms Gate","AI Gate","Soft Gate","Hard Gate","Pro Gate"];
+const MK_EQ = ["Guitar EQ","Bass EQ","Norm EQ"];
+const MK_MOD = ["Chorus","Tri Chorus","Flanger","Tri Flanger","Tremolo","Tri Tremolo","Opto Tremolo","Phaser","Vibrato","Tri Vibrato","Opto Vibrato","Univibe","Tri Univibe","Autofilter","Phaser Stereo","Flanger Stereo","Vibe Stereo","Chorus Stereo","Tremolo Stereo","Vibrato Stereo"];
+const MK_DLY = ["Clean","Modern","Echo","Analog","Duck","Dtype","Tremolo","Filter","Dual","Lofi","Pattern","Ice","Reverse","PingPong Stereo","Modern Stereo","Echo Stereo","Analog Stereo","Dtype Stereo"];
+const MK_REV = ["Room","Hall","Plate","Spring","Shimmer","Bloom","Lofi","Swell","Room Stereo","Hall Stereo","Plate Stereo","Spring Stereo","Shimmer Stereo"];
+// Módulos na ordem da cadeia padrão da MK300
+const MK_MODULES = [
+  {k:"wah",  n:"WAH",  list:MK_WAH,  params:["posicao"]},
+  {k:"fx",   n:"FX",   list:MK_FX,   params:["sustain","level","gain","mix"]},
+  {k:"gate", n:"GATE", list:MK_GATE, params:["thd_db"]},
+  {k:"ds",   n:"DS",   list:MK_DS,   params:["gain","level","tone"]},
+  {k:"amp",  n:"AMP",  list:MK_AMPS, params:["gain","level","bass","middle","treble","pres","bright"]},
+  {k:"cab",  n:"CAB",  list:MK_CABS, params:["level","low_cut_hz","high_cut_hz"]},
+  {k:"eq",   n:"EQ",   list:MK_EQ,   params:["b1_db","b2_db","b3_db","b4_db","b5_db"]},
+  {k:"mod",  n:"MOD",  list:MK_MOD,  params:["speed","depth","mix"]},
+  {k:"dly",  n:"DLY",  list:MK_DLY,  params:["time_ms","fb","mix"]},
+  {k:"rev",  n:"REV",  list:MK_REV,  params:["decay","tone","mix"]}
+];
+const MK_PNAME = {posicao:"Posição",sustain:"Sustain",level:"Level",gain:"Gain",mix:"Mix",thd_db:"Threshold",tone:"Tone",bass:"Bass",middle:"Middle",treble:"Treble",pres:"Presence",bright:"Bright",low_cut_hz:"Low cut",high_cut_hz:"High cut",b1_db:"100 Hz",b2_db:"200 Hz",b3_db:"400 Hz",b4_db:"800 Hz",b5_db:"6 kHz",speed:"Speed",depth:"Depth",time_ms:"Time",fb:"Feedback",decay:"Decay"};
+// Faixa de cada parâmetro na MK300: [mín, máx, padrão, unidade]
+const MK_RANGE = {thd_db:[-80,-30,-55," dB"], low_cut_hz:[20,300,80," Hz"], high_cut_hz:[5000,18000,8000," Hz"], time_ms:[100,2000,400," ms"], b1_db:[-12,12,0," dB"], b2_db:[-12,12,0," dB"], b3_db:[-12,12,0," dB"], b4_db:[-12,12,0," dB"], b5_db:[-12,12,0," dB"]};
+const mkNorm = s => str(s).toLowerCase().replace(/[^a-z0-9+]/g, "");
+function mkMatch(v, list){
+  const n = mkNorm(v); if(!n) return "";
+  const hit = list.find(x => mkNorm(x) === n) || list.find(x => mkNorm(x).startsWith(n) || n.startsWith(mkNorm(x)));
+  if(hit || n.length < 4) return hit || "";
+  // a IA às vezes escreve o nome do pedal/amp real ("Tube Screamer"): procura nas pistas
+  const hints = {...MK_AMP_HINT, ...MK_DS_HINT};
+  return list.find(x => hints[x] && mkNorm(hints[x]).includes(n)) || list.find(x => hints[x] && n.includes(mkNorm(hints[x]))) || "";
+}
+
 /* ========= Utilidades ========= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -415,10 +495,32 @@ function normPart(p, i){
     dicas: arr(p.dicas)
   };
 }
+function normPartMK(p, i){
+  p = p || {};
+  const mods = {}, src = p.mk || p;
+  MK_MODULES.forEach(M => {
+    const m = src[M.k] || {};
+    const modelo = mkMatch(m.modelo, M.list);
+    const params = {};
+    M.params.forEach(k => {
+      const rg = MK_RANGE[k] || [0,100,50,""];
+      const v = (m.params || {})[k];
+      if(v !== undefined && v !== null && v !== "") params[k] = int(v, rg[0], rg[1], rg[2]);
+    });
+    mods[M.k] = {ligado: m.ligado === true || (M.k === "amp" && m.ligado !== false), modelo: modelo || (M.k === "amp" ? "CL-Fen65" : M.k === "cab" ? "FenTwin" : M.list[0]), pedido: modelo ? "" : str(m.modelo), params, motivo: str(m.motivo)};
+  });
+  return {
+    nome: str(p.nome) || `Parte ${i+1}`, quando: str(p.quando), descricao: str(p.descricao),
+    captador: int(p.captador,1,5,1), volume_guitarra: int(p.volume_guitarra,0,10,10), tone_guitarra: int(p.tone_guitarra,0,10,10),
+    mk: mods, dicas: arr(p.dicas)
+  };
+}
 function normResult(raw){
   raw = raw || {};
-  const partes = Array.isArray(raw.partes) ? raw.partes.slice(0,3).map(normPart) : [];
+  const isMK = raw.pedal === "mk300";
+  const partes = Array.isArray(raw.partes) ? raw.partes.slice(0,3).map(isMK ? normPartMK : normPart) : [];
   return {
+    pedal: isMK ? "mk300" : "tankg",
     reconhecida: raw.reconhecida !== false && partes.length > 0,
     musica: str(raw.musica), artista: str(raw.artista), ano: raw.ano ? int(raw.ano,1900,2100,null) : null,
     confianca: ["alta","media","baixa"].includes(str(raw.confianca).toLowerCase().replace("é","e")) ? str(raw.confianca).toLowerCase().replace("é","e") : "media",
@@ -523,7 +625,8 @@ const Tank = {kind:null, name:"", mode:"", busy:0};
 const errText = (e, d) => (e && (e.pt || e.message)) || d;
 function setConn(){
   $("#connDot").classList.toggle("on", !!Tank.kind);
-  $("#connText").textContent = Tank.kind ? `Tank-G conectada (${Tank.kind === "usb" ? "cabo" : "Bluetooth"})` : "Tank-G desconectada";
+  $("#connText").textContent = Tank.kind ? `${pedalName()} conectada (${Tank.kind === "usb" ? "cabo" : "Bluetooth"})` : `${pedalName()} desconectada`;
+  const mk = $(".mark span"); if(mk) mk.textContent = `para M-VAVE ${pedalName()}`;
   if(Tank.kind) Diag.start(); else Diag.stop();
 }
 
@@ -532,7 +635,7 @@ const Diag = {
   lines: [], acks: 0, lastIn: 0, status: null, preset: null, presetAt: 0, waiters: [], timer: null, pollT: null,
   alive(){ return Date.now() - this.lastIn < 4000; },
   heard(){ return this.lastIn > 0; },
-  add(dir, text){ const t = new Date(); this.lines.push(`${t.toTimeString().slice(0,8)} ${dir === "out" ? "→" : "←"} ${text}`); if(this.lines.length > 80) this.lines.shift(); },
+  add(dir, text){ const t = new Date(); this.lines.push(`${t.toTimeString().slice(0,8)} ${dir === "out" ? "→" : "←"} ${text}`); if(this.lines.length > 600) this.lines.shift(); },
   describeOut(b){
     if(b[0] === 0xC0) return `troca de programa ${b[1]}`;
     const c = b[4], reg = b[13];
@@ -547,6 +650,11 @@ const Diag = {
   },
   feed(item){
     const b = item.h.split(" ").map(x => parseInt(x, 16));
+    if(isMK()){
+      if(item.d !== "out") this.lastIn = Date.now();
+      this.add(item.d, `${item.h} (${b.length} bytes)`);
+      return;
+    }
     if(item.d === "out"){ const d = this.describeOut(b); if(d) this.add("out", d); return; }
     this.lastIn = Date.now();
     if(b[1] === 0x00 && b[2] === 0x32 && b[3] === 0x01 && b[4] === 0x08){ this.acks++; this.add("in", b[9] === 0x7F ? "OK" : `resposta ${hexs(b)}`); }
@@ -574,7 +682,7 @@ const Diag = {
     if(this.timer) return;
     this.timer = setInterval(() => this.drain(), 250);
     // Pergunta o estado só ao conectar e depois de cada ação (nada fica rodando em segundo plano na pedaleira).
-    if(TankMidi) TankMidi.send({data:SX_POLL}).catch(() => {});
+    if(TankMidi && !isMK()) TankMidi.send({data:SX_POLL}).catch(() => {});
   },
   stop(){ clearInterval(this.timer); clearInterval(this.pollT); this.timer = this.pollT = null; this.status = null; this.lastIn = 0; updateLive(); }
 };
@@ -627,7 +735,7 @@ async function connectBLE(){
   catch(e){ throw {pt:"Libere o Bluetooth (dispositivos próximos) para o Timbre Certo e ligue o Bluetooth do aparelho."}; }
   let dev;
   try{ dev = await BLE.requestDevice({}); }
-  catch(e){ throw {pt:"Nenhum aparelho escolhido. Ligue o Bluetooth da Tank-G (segure B+C por 3 s) e tente de novo."}; }
+  catch(e){ throw {pt: isMK() ? "Nenhum aparelho escolhido. Ligue o Bluetooth da MK300 (segure GLOB) e tente de novo." : "Nenhum aparelho escolhido. Ligue o Bluetooth da Tank-G (segure B+C por 3 s) e tente de novo."}; }
   try{ const r = await TankMidi.connectBluetooth({address: dev.deviceId, name: dev.name || "Tank-G"}); Object.assign(Tank, {kind:"ble", name:r.name || "Tank-G", mode:"ble"}); setConn(); }
   catch(e){ throw {pt: errText(e, "Não deu para abrir o MIDI por Bluetooth. Tente pelo cabo.")}; }
 }
@@ -711,8 +819,44 @@ const EXAMPLE = normResult({
   dicas_gerais:["Afine um tom abaixo antes de tudo. No afinador da Tank-G (segure B+C por 2 s) as cordas soltas devem marcar D G C F A D."]
 });
 
+const EXAMPLE_MK = normResult({
+  pedal:"mk300", reconhecida:true, musica:"Come As You Are", artista:"Nirvana", ano:1991, confianca:"alta",
+  afinacao:"Um tom abaixo (D G C F A D)", afinacao_padrao:false, bpm:120,
+  equipamento_original:"Guitarra com humbucker na ponte, chorus Electro-Harmonix Small Clone e distorção Boss DS-1 num amp valvulado limpo.",
+  partes:[
+    {nome:"Riff com chorus", quando:"Intro e versos", descricao:"Limpo e encorpado, com chorus fundo que deixa o riff com som de debaixo d'água.",
+     captador:1, volume_guitarra:10, tone_guitarra:7,
+     gate:{ligado:false}, ds:{ligado:false},
+     amp:{ligado:true, modelo:"CL-FenDvCom", motivo:"valvulado limpo com médio cheio", params:{gain:30, level:62, bass:55, middle:60, treble:50, pres:45, bright:30}},
+     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
+     mod:{ligado:true, modelo:"Chorus", motivo:"Small Clone com o Depth no máximo", params:{speed:30, depth:85, mix:60}},
+     rev:{ligado:true, modelo:"Room", params:{decay:30, tone:45, mix:14}},
+     dicas:["Palhetada firme e perto da ponte, para o chorus marcar cada nota."]},
+    {nome:"Refrão distorcido", quando:"Refrão e pontes", descricao:"Distorção crua do DS-1 empurrando o amp limpo, sem chorus.",
+     captador:1, volume_guitarra:10, tone_guitarra:10,
+     gate:{ligado:true, modelo:"Noise Gate", params:{thd_db:-55}},
+     ds:{ligado:true, modelo:"DS-ONEE", motivo:"o Boss DS-1 do Kurt", params:{gain:70, level:55, tone:50}},
+     amp:{ligado:true, modelo:"CL-FenDvCom", params:{gain:35, level:52, bass:58, middle:58, treble:52, pres:50, bright:30}},
+     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
+     rev:{ligado:true, modelo:"Room", params:{decay:30, tone:45, mix:12}},
+     dicas:["O level do amp fica mais baixo que na parte limpa para as duas soarem no mesmo volume."]},
+    {nome:"Solo", quando:"Solo, que segue a melodia do riff", descricao:"A distorção do refrão com o chorus de volta, mais discreto.",
+     captador:1, volume_guitarra:10, tone_guitarra:9,
+     gate:{ligado:true, modelo:"Noise Gate", params:{thd_db:-55}},
+     ds:{ligado:true, modelo:"DS-ONEE", params:{gain:70, level:58, tone:55}},
+     amp:{ligado:true, modelo:"CL-FenDvCom", params:{gain:35, level:54, bass:55, middle:62, treble:55, pres:50, bright:30}},
+     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
+     mod:{ligado:true, modelo:"Chorus", params:{speed:30, depth:70, mix:40}},
+     rev:{ligado:true, modelo:"Room", params:{decay:35, tone:45, mix:16}},
+     dicas:["Toque o solo como o riff, só que com mais ataque."]}
+  ],
+  dicas_gerais:["Afine um tom abaixo antes de tudo: as cordas soltas devem marcar D G C F A D no afinador da MK300."]
+});
+
 /* ========= Estado ========= */
-const state = { result: EXAMPLE, isExample: true, part: 0, mode: "fone", query: "", parte: "toda", savedId: null, saved: [], cfg: {guitar: DEFAULT_GUITAR, bank: 9, key: "", model: "gemini-2.5-flash"}, pendingSave: null };
+const state = { result: EXAMPLE, isExample: true, part: 0, mode: "fone", query: "", parte: "toda", savedId: null, saved: [], cfg: {guitar: DEFAULT_GUITAR, bank: 9, key: "", model: "gemini-2.5-flash", pedal: "mk300", mkPreset: 81}, pendingSave: null };
+const isMK = () => state.cfg.pedal === "mk300";
+const pedalName = () => isMK() ? "MK300" : "Tank-G";
 
 /* ========= Ângulos dos botões ========= */
 const angCont = v => -150 + 3*v;
@@ -820,6 +964,119 @@ function sendHTML(){
   </div>`;
 }
 
+/* ========= MK300: painel, montagem e captura ========= */
+function mkParamRow(k, v, model){
+  const rg = MK_RANGE[k] || [0,100,50,""];
+  let label = MK_PNAME[k] || k;
+  if(/^b\d_db$/.test(k) && model !== "Guitar EQ") label = "Banda " + k[1];
+  const w = Math.round((v - rg[0]) * 100 / (rg[1] - rg[0]));
+  const shown = k === "high_cut_hz" ? `${(v/1000).toFixed(1)} kHz` : (k === "b1_db" || /^b\d_db$/.test(k)) && v > 0 ? `+${v} dB` : `${v}${rg[3]}`;
+  return `<div class="bar"><b>${esc(label)}</b><i style="--w:${w}%"></i><span>${esc(shown)}</span></div>`;
+}
+function mkHint(M, model){
+  if(M.k === "amp") return MK_AMP_HINT[model] ? `≈ ${MK_AMP_HINT[model]}` : "";
+  if(M.k === "ds") return MK_DS_HINT[model] ? `≈ ${MK_DS_HINT[model]}` : "";
+  return "";
+}
+function mkPanelHTML(p){
+  const on = MK_MODULES.filter(M => p.mk[M.k].ligado);
+  const off = MK_MODULES.filter(M => !p.mk[M.k].ligado);
+  const preset = Math.min(160, state.cfg.mkPreset + state.part);
+  return `<div class="mk">
+    <div class="mk-head"><div><div class="brand">M-VAVE</div><div class="model">MK300</div></div><div class="lcd" title="Preset sugerido para gravar">P${preset}</div></div>
+    <div class="mk-chain" aria-label="Cadeia de efeitos">${MK_MODULES.map(M => `<span class="${p.mk[M.k].ligado ? "on" : ""}">${M.n}</span>`).join("")}</div>
+    <div class="mk-mods">${on.map(M => {
+      const m = p.mk[M.k], h = mkHint(M, m.modelo);
+      const rows = M.params.filter(k => m.params[k] !== undefined).map(k => mkParamRow(k, m.params[k], m.modelo)).join("");
+      return `<div class="mk-mod"><h4><i class="led lit"></i>${M.n}</h4><div class="mdl">${esc(m.modelo)}</div>
+        ${h ? `<div class="why">${esc(h)}</div>` : ""}${m.pedido ? `<div class="warn">A IA pediu "${esc(m.pedido)}", que não existe na MK300; troquei pelo mais próximo da lista.</div>` : ""}
+        ${m.motivo ? `<div class="why">${esc(m.motivo)}</div>` : ""}${rows}</div>`;
+    }).join("")}</div>
+    ${off.length ? `<p class="pedal-note">Desligados: ${off.map(M => M.n).join(", ")}.</p>` : ""}
+  </div>`;
+}
+function mkManualHTML(p){
+  const preset = Math.min(160, state.cfg.mkPreset + state.part);
+  return `<div class="card"><h3>Montar na MK300</h3>
+    <ol>
+      <li>Vá para um preset vazio (do 81 ao 160 vêm sem efeito). Sugestão: <b>P${preset}</b>${state.result.partes.length > 1 ? ` (as outras partes nos seguintes)` : ""}.</li>
+      <li>Para cada módulo aceso no painel: toque no módulo na tela, ligue, escolha o modelo pelo nome e gire os botões até os valores.</li>
+      <li>Desligue os módulos que aparecem em "Desligados".</li>
+      <li>Salve o preset (botão SAVE). Pelo app M-EFCS dá para fazer o mesmo no celular, com os mesmos nomes.</li>
+    </ol>
+    <p class="muted" style="font-size:14px;margin-top:8px">Os valores são o ponto de partida. Toque um trecho da música junto e ajuste o GAIN do AMP e o LEVEL no ouvido.</p>
+  </div>`;
+}
+const MK_ID_REQ = [0xF0,0x7E,0x7F,0x06,0x01,0xF7];
+function mkSendHTML(){
+  const conn = Tank.kind, note = state.sendNote && state.sendNote.r === state.result ? state.sendNote : null;
+  return `<div class="send" id="sendBox">
+    <h3><i class="dot${conn ? " on" : ""}"></i>Mandar para a MK300 (em construção)</h3>
+    <p class="send-msg">Ainda não dá para mandar o timbre sozinho: a M-VAVE não publicou o "idioma" MIDI da MK300. Por enquanto monte pelo painel acima. Para liberar o envio automático, faça uma captura e me mande:</p>
+    <ol class="steps">
+      <li class="${conn ? "done" : ""}"><b>Conecte</b> a MK300 ao celular com cabo USB-C que passe dados (feche o app M-EFCS antes).</li>
+      <li><b>Toque em "Perguntar identidade"</b> e depois em "Ir para o preset".</li>
+      <li><b>Mexa uma coisa por vez</b> na MK300 (gire o GAIN do AMP, troque o amp, ligue e desligue um módulo, salve um preset). Depois de cada uma, escreva o que fez e toque em Marcar.</li>
+      <li><b>Toque em "Copiar captura"</b> e cole na conversa comigo.</li>
+    </ol>
+    <div class="send-row" ${conn ? 'style="display:none"' : ""}>
+      <button class="btn primary" type="button" data-act="usb">Conectar pelo cabo USB</button>
+      <button class="btn" type="button" data-act="ble">Conectar pelo Bluetooth</button>
+    </div>
+    <div class="send-row" ${conn ? "" : 'style="display:none"'}>
+      <button class="btn" type="button" data-act="mkid">Perguntar identidade</button>
+      <button class="btn" type="button" data-act="mkpc">Ir para o preset ${Math.min(160, state.cfg.mkPreset + state.part)}</button>
+      <button class="btn" type="button" data-act="disc">Desconectar</button>
+    </div>
+    <div class="send-row" ${conn ? "" : 'style="display:none"'}>
+      <input id="mkMark" type="text" placeholder="O que você mexeu? Ex.: GAIN do amp de 50 para 80" style="flex:1;min-width:200px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px">
+      <button class="btn" type="button" data-act="mkmark">Marcar</button>
+    </div>
+    <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada: ${esc(Tank.name)}. ${Diag.heard() ? "A MK300 está mandando mensagens." : "Nenhuma mensagem da MK300 ainda."}` : "Ainda não conectada.")}</p>
+    ${conn ? `<details class="diag" id="diagBox" open><summary>Captura (${Diag.lines.length} linhas)</summary>
+      <pre id="diagLog">${esc(Diag.lines.slice(-40).join("\n") || "Nada ainda.")}</pre>
+      <button class="btn" type="button" data-act="copylog">Copiar captura</button></details>` : ""}
+  </div>`;
+}
+function renderMK(r, p, el, conf){
+  el.innerHTML = `
+    ${state.isExample ? `<div><span class="example-tag">Exemplo</span> <span class="muted">Escolha uma música na aba Buscar.</span></div>` : ""}
+    <div class="song">
+      <div class="song-head">${r.capa ? `<img class="song-cover" src="${esc(r.capa)}" alt="Capa de ${esc(r.musica)}">` : ""}<div><h2>${esc(r.musica)}</h2><div class="artist">${esc(r.artista)}${r.ano ? ` · ${r.ano}` : ""}${r.origem ? `<span class="src-tag">${esc(r.origem)}</span>` : ""}</div></div></div>
+      <div class="song-actions">
+        ${state.isExample ? "" : `<button class="btn" type="button" data-act="regen">Gerar outra versão</button>`}
+        <button class="btn" type="button" data-act="copy">Copiar timbre</button>
+        <button class="btn primary" type="button" data-act="keep" ${state.savedId ? "disabled" : ""}>${state.savedId ? "Salvo" : "Salvar em Meus timbres"}</button>
+      </div>
+    </div>
+    <div class="facts">
+      <span class="fact${r.afinacao_padrao ? "" : " alert"}"><b>Afinação:</b> ${esc(r.afinacao)}</span>
+      ${r.capotraste ? `<span class="fact alert"><b>Capotraste:</b> ${esc(r.capotraste)}</span>` : ""}
+      ${r.bpm ? `<span class="fact"><b>${r.bpm}</b> BPM</span>` : ""}
+      <span class="fact">${esc(conf)}</span>
+    </div>
+    ${r.equipamento_original ? `<p class="gear"><b>Na gravação:</b> ${esc(r.equipamento_original)}</p>` : ""}
+    ${r.partes.length > 1 ? `<div class="tabs" role="tablist">${r.partes.map((x,i) => `<button class="tab" role="tab" type="button" data-part="${i}" aria-selected="${i === state.part}"><span class="fs">${i+1}</span><span>${esc(x.nome)}<small>${esc(x.quando)}</small></span></button>`).join("")}</div>` : ""}
+    <div><p style="margin:0 0 10px"><b>${esc(p.nome)}</b>${p.quando ? ` <span class="muted">· ${esc(p.quando)}</span>` : ""}<br><span class="muted">${esc(p.descricao)}</span></p>
+    ${mkPanelHTML(p)}</div>
+    <div class="grid">
+      <div class="card"><h3>Na guitarra</h3>
+        <p class="muted" style="font-size:14px">Chave de 5 posições</p>
+        <div class="selector">${[1,2,3,4,5].map(i => `<div class="${i === p.captador ? "on" : ""}">${PICK_SHORT[i]}</div>`).join("")}</div>
+        <div class="bar"><b>Volume</b><i style="--w:${p.volume_guitarra*10}%"></i><span>${p.volume_guitarra}</span></div>
+        <div class="bar"><b>Tone</b><i style="--w:${p.tone_guitarra*10}%"></i><span>${p.tone_guitarra}</span></div>
+      </div>
+      <div class="card"><h3>Dicas</h3>
+        <ul>${[...p.dicas, ...r.dicas_gerais].map(d => `<li>${esc(d)}</li>`).join("") || "<li>Ajuste o GAIN no ouvido até bater com a gravação.</li>"}</ul>
+        ${r.limitacoes.length ? `<p class="muted" style="margin-top:12px;font-size:14px"><b>Diferenças do original:</b> ${r.limitacoes.map(esc).join(" ")}</p>` : ""}
+        ${r.observacao ? `<p class="muted" style="margin-top:8px;font-size:14px">${esc(r.observacao)}</p>` : ""}
+        ${r.fontes.length ? `<p class="muted" style="margin:12px 0 4px;font-size:14px"><b>Pesquisado em:</b></p><ul style="font-size:14px">${r.fontes.map(f => `<li><a href="${esc(f.u)}" target="_blank" rel="noopener" style="color:var(--teal)">${esc(f.t)}</a></li>`).join("")}</ul>` : (state.isExample ? "" : `<p class="muted" style="margin-top:12px;font-size:13px">${r.pesquisou ? "A pesquisa não trouxe links." : "Sem pesquisa na internet desta vez: valores estimados pela IA."}</p>`)}
+      </div>
+      ${mkManualHTML(p)}
+    </div>
+    ${mkSendHTML()}`;
+}
+
 function render(){
   const r = state.result, el = $("#result");
   if(!r){ el.innerHTML = ""; return; }
@@ -831,6 +1088,7 @@ function render(){
   if(state.part >= r.partes.length) state.part = 0;
   const p = r.partes[state.part];
   const conf = {alta:"Confiança alta", media:"Confiança média", baixa:"Confiança baixa"}[r.confianca];
+  if(r.pedal === "mk300"){ renderMK(r, p, el, conf); return; }
   el.innerHTML = `
     ${state.isExample ? `<div><span class="example-tag">Exemplo</span> <span class="muted">Escolha uma música na aba Buscar.</span></div>` : ""}
     <div class="song">
@@ -901,7 +1159,7 @@ function showStatus(html, kind = ""){
   s.className = "status" + (kind ? " " + kind : ""); s.innerHTML = html;
 }
 function hideStatus(){ clearInterval(tipTimer); $("#status").className = "status hidden"; }
-const TIPS = ["Lembrando o equipamento da gravação…","Escolhendo o amp certo entre os 9…","Dosando o gain…","Acertando chorus, delay e reverb…","Conferindo afinação e captador…"];
+const TIPS = ["Lembrando o equipamento da gravação…","Escolhendo o amp certo…","Dosando o gain…","Acertando chorus, delay e reverb…","Conferindo afinação e captador…"];
 
 /* ========= IA: Gemini com pesquisa no Google ========= */
 let ctl = null;
@@ -980,7 +1238,7 @@ async function generate(regen, meta){
   const q = $("#q").value.trim();
   if(!q){ $("#q").focus(); return; }
   meta = meta || {};
-  const ck = cacheKey(meta.titulo || q, meta.artista || "", state.parte);
+  const ck = cacheKey(meta.titulo || q, meta.artista || "", state.parte) + (isMK() ? "|mk300" : "");
   if(!regen){
     const hit = lsGet(LS_CACHE, {})[ck];
     if(hit){ showTone(normResult({...hit, capa: meta.capa || hit.capa}), q); return; }
@@ -991,11 +1249,11 @@ async function generate(regen, meta){
   const go = $("#go"); go.disabled = true;
   switchTab("timbre");
   $("#result").innerHTML = `<div class="skel">${meta.capa ? `<img class="song-cover" src="${esc(meta.capa)}" alt="">` : `<span class="spinner"></span>`}<div><b>${esc(meta.titulo || q)}</b><br><span class="muted">${esc(meta.artista || "")}</span></div></div>`;
-  showStatus(`<span class="spinner"></span><span id="tip">Pesquisando o timbre na internet e montando para a Tank-G…</span><button class="btn" type="button" id="stop" style="margin-left:auto">Parar</button>`);
+  showStatus(`<span class="spinner"></span><span id="tip">Pesquisando o timbre na internet e montando para a ${pedalName()}…</span><button class="btn" type="button" id="stop" style="margin-left:auto">Parar</button>`);
   $("#stop").onclick = () => ctl && ctl.abort();
   const temp = regen ? 0.9 : 0.4;
-  const promptSearch = buildPrompt(q, state.parte, state.mode, state.cfg.guitar, "", true);
-  const promptPlain = buildPrompt(q, state.parte, state.mode, state.cfg.guitar, "", false);
+  const promptSearch = isMK() ? buildPromptMK(q, state.parte, state.mode, state.cfg.guitar, true) : buildPrompt(q, state.parte, state.mode, state.cfg.guitar, "", true);
+  const promptPlain = isMK() ? buildPromptMK(q, state.parte, state.mode, state.cfg.guitar, false) : buildPrompt(q, state.parte, state.mode, state.cfg.guitar, "", false);
   // Tentativas, da mais rápida e completa para a mais simples
   const tries = [
     {search:true,  body:{contents:[{role:"user", parts:[{text:promptSearch}]}], tools:[{google_search:{}}], generationConfig:{temperature:temp, thinkingConfig:{thinkingBudget:0}}}},
@@ -1009,6 +1267,7 @@ async function generate(regen, meta){
       try{
         const r = await gemini(t.body, ctl.signal);
         const raw = parseJSON(r.text);
+        if(isMK() && raw && typeof raw === "object") raw.pedal = "mk300";
         const res = normResult(raw);
         res.fontes = t.search ? fontesDe(r.grounding) : [];
         res.pesquisou = t.search;
@@ -1066,6 +1325,10 @@ function findInDB(title, artist){
   return sameTitle.find(m => { const ma = norm(m.artista); return ma === a || a.includes(ma) || ma.includes(a.split(" ")[0]); }) || null;
 }
 function openFromDB(m, capa){
+  if(isMK()){
+    $("#q").value = `${m.musica} — ${m.artista}`;
+    return generate(false, {titulo:m.musica, artista:m.artista, capa: capa || coverOf(m.musica, m.artista) || ""});
+  }
   const r = normResult({...m, origem:"Banco de timbres", capa: capa || coverOf(m.musica, m.artista) || ""});
   $("#q").value = `${m.musica} — ${m.artista}`;
   showTone(r, r.musica);
@@ -1113,7 +1376,7 @@ function renderGenres(){
 }
 function renderSuggestions(){
   const list = DB.musicas.filter(m => genre === "Todas" || m.genero === genre);
-  $("#dbNote").textContent = `${DB.musicas.length} timbres prontos, abrem na hora`;
+  $("#dbNote").textContent = isMK() ? "Toque para montar na MK300 com a IA" : `${DB.musicas.length} timbres prontos, abrem na hora`;
   $("#sgrid").innerHTML = list.map(m => {
     const u = coverOf(m.musica, m.artista);
     return `<button class="scard" type="button" data-id="${esc(m.id)}"><div class="art">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ph">${esc(initials(m.musica))}</span>`}<span class="tag">${(m.partes || []).length} timbre${(m.partes || []).length > 1 ? "s" : ""}</span></div><b>${esc(m.musica)}</b><small>${esc(m.artista)}</small></button>`;
@@ -1143,7 +1406,7 @@ function renderResults(q, remote, note){
   $("#resHead").classList.toggle("hidden", !q);
   $("#suggestArea").classList.toggle("hidden", !!q);
   $("#resNote").textContent = note || (rows.length ? "" : (q ? "Nada ainda. Toque em Gerar timbre para a IA montar mesmo assim." : ""));
-  $("#results").innerHTML = rows.map((x, i) => `<button class="res" type="button" data-res="${i}">${x.capa ? `<img class="cover" src="${esc(x.capa)}" alt="" loading="lazy">` : `<span class="cover">${esc(initials(x.titulo))}</span>`}<span><b>${esc(x.titulo)}</b><small>${esc(x.artista)}${x.ano ? ` · ${esc(x.ano)}` : ""}</small></span>${x.db ? `<span class="pill ready">Timbre pronto</span>` : `<span class="pill ai">Gerar com IA</span>`}</button>`).join("");
+  $("#results").innerHTML = rows.map((x, i) => `<button class="res" type="button" data-res="${i}">${x.capa ? `<img class="cover" src="${esc(x.capa)}" alt="" loading="lazy">` : `<span class="cover">${esc(initials(x.titulo))}</span>`}<span><b>${esc(x.titulo)}</b><small>${esc(x.artista)}${x.ano ? ` · ${esc(x.ano)}` : ""}</small></span>${x.db && !isMK() ? `<span class="pill ready">Timbre pronto</span>` : `<span class="pill ai">Gerar com IA</span>`}</button>`).join("");
 }
 function onSearchInput(){
   const q = $("#q").value.trim();
@@ -1195,10 +1458,66 @@ REGRAS:
 FORMATO:
 {"reconhecida": true, "musica": "nome oficial", "artista": "", "ano": 1991, "confianca": "alta|media|baixa", "afinacao": "", "afinacao_padrao": true, "capotraste": "", "bpm": 120, "equipamento_original": "1 frase com guitarra, pedais e amp da gravação", "observacao": "", "partes": [{"nome": "Base", "quando": "Intro e refrão", "descricao": "1 frase sobre o caráter do timbre", "captador": 1, "volume_guitarra": 10, "tone_guitarra": 10, "gate": 30, "amp": {"ligado": true, "slot": 6, "gain": 70, "treble": 55, "middle": 60, "bass": 55, "volume": 50}, "mod": {"ligado": false, "tipo": "chorus", "nivel": 20, "speed": 40}, "delay": {"ligado": false, "tipo": "analog", "nivel": 10, "time": 40, "tempo_ms": null}, "reverb": {"ligado": true, "tipo": "room", "nivel": 10, "mix": 15}, "ir": {"ligado": true, "slot": 7, "motivo": "por que esse gabinete"}, "dicas": ["1 ou 2 dicas de como tocar"]}], "limitacoes": [], "dicas_gerais": []}`;
 }
+function buildPromptMK(q, parte, mode, guitar, search){
+  const parteTxt = {toda:"a música toda: crie de 1 a 3 partes com timbres realmente diferentes (ex.: parte limpa, base, solo), na ordem em que aparecem", base:"só a base/riff principal: 1 parte", solo:"só o solo: 1 parte", limpa:"só a parte limpa: 1 parte"}[parte];
+  const amps = MK_AMPS.filter((x, i) => !/^Bas/.test(x) && MK_AMPS.indexOf(x) === i).map(x => MK_AMP_HINT[x] ? `${x} (${MK_AMP_HINT[x]})` : x).join(", ");
+  const ds = MK_DS.filter(x => !/^B(OD|FZ|BT)/.test(x)).map(x => MK_DS_HINT[x] ? `${x} (${MK_DS_HINT[x]})` : x).join(", ");
+  const cabs = MK_CABS.filter(x => !/^Bass/.test(x)).join(", ");
+  return `Você é um técnico de timbres de guitarra. O usuário quer tocar uma música e precisa do timbre pronto para a pedaleira M-VAVE MK300 (MK-300) e para a guitarra dele. ${search ? "Primeiro pesquise no Google o equipamento e as configurações de amp e pedais usados na gravação dessa música (tutoriais, entrevistas, Guitar World, Premier Guitar, Equipboard, Ground Guitar, fóruns) e baseie os valores no que encontrar. " : ""}Responda APENAS com um objeto JSON válido no formato do final, sem texto antes ou depois e sem markdown.
+
+MÚSICA PEDIDA: "${q}"
+O QUE ELE QUER: ${parteTxt}
+ONDE ELE OUVE: ${mode === "amp" ? "MK300 ligada na entrada de um mini amplificador de guitarra: deixe o CAB desligado e o grave mais contido" : "fone de ouvido, celular ou PC direto da MK300: CAB ligado"}
+GUITARRA DELE: ${guitar}
+
+A MK300 (use SÓ estes nomes de modelo, exatamente como escritos; a tela da pedaleira mostra esses nomes):
+Cadeia: WAH > FX > GATE > DS > AMP > CAB > EQ > MOD > DLY > REV. Cada módulo liga/desliga e tem 1 modelo.
+- WAH: ${MK_WAH.join(", ")}. params: posicao 0-100 (0 calcanhar/grave, 100 ponta/agudo; use para wah fixo).
+- FX (boost/compressor/oitavador): ${MK_FX.join(", ")}. params: sustain, level, gain, mix (0-100).
+- GATE: ${MK_GATE.join(", ")}. params: thd_db de -80 a -30 (mais perto de -30 corta mais). Use com ganho alto; no limpo deixe desligado ou bem baixo.
+- DS (pedais de overdrive/distorção/fuzz/boost; nome entre parênteses = pedal real aproximado): ${ds}. params: gain, level, tone (0-100).
+- AMP (prefixo CL limpo, OD crunch, DS alto ganho, AC violão; entre parênteses o amp real aproximado): ${amps}. params: gain, level, bass, middle, treble, pres, bright (0-100; 50 = neutro em bass/middle/treble).
+- CAB: ${cabs}. params: level 0-100, low_cut_hz 20-300, high_cut_hz 5000-18000.
+- EQ: Guitar EQ (bandas 100, 200, 400, 800 Hz e 6 kHz). params: b1_db..b5_db de -12 a 12.
+- MOD: ${MK_MOD.join(", ")}. params: speed, depth, mix (0-100).
+- DLY: ${MK_DLY.join(", ")}. params: time_ms 100-2000 (calcule pelo BPM quando a música tiver delay ritmado), fb, mix (0-100).
+- REV: ${MK_REV.join(", ")}. params: decay, tone, mix (0-100).
+- GUITARRA: captador 1 = ponte (humbucker), 2 = ponte + meio, 3 = meio, 4 = meio + braço, 5 = braço. volume_guitarra e tone_guitarra de 0 a 10.
+
+REGRAS:
+- Reproduza a cadeia da gravação: se o guitarrista usava um pedal de drive/fuzz/wah/chorus/delay, ligue o módulo com o modelo mais parecido. Escolha o AMP pelo amp real usado (ou o mais parecido) e o CAB pelo gabinete usado.
+- Converta configurações citadas em 0-10 para 0-100. Seja específico: nada de deixar tudo em 50.
+- Compense o volume: com mais ganho, o level do AMP fica mais baixo para as partes soarem no mesmo nível.
+- Em cada módulo ligado, "motivo" diz em poucas palavras o que ele imita (ex.: "Small Clone do Kurt").
+- Módulos que a música não usa: "ligado": false (pode omitir params).
+- Afinação: diga a afinação real da gravação. afinacao_padrao = true só se for E A D G B E sem capotraste.
+- Se não reconhecer a música, responda {"reconhecida": false, "observacao": "...", "sugestoes": ["Música — Artista"], "partes": []}. Se houver várias músicas com esse nome, use a mais famosa e avise em "observacao".
+- Valores inteiros. Textos curtos em português do Brasil, sem markdown. "confianca": "alta" só se você conhece bem o timbre dessa gravação.
+
+FORMATO:
+{"reconhecida": true, "musica": "nome oficial", "artista": "", "ano": 1991, "confianca": "alta|media|baixa", "afinacao": "", "afinacao_padrao": true, "capotraste": "", "bpm": 120, "equipamento_original": "1 frase com guitarra, pedais e amp da gravação", "observacao": "", "partes": [{"nome": "Base", "quando": "Intro e refrão", "descricao": "1 frase sobre o caráter do timbre", "captador": 1, "volume_guitarra": 10, "tone_guitarra": 10,
+ "wah": {"ligado": false}, "fx": {"ligado": false}, "gate": {"ligado": true, "modelo": "Noise Gate", "params": {"thd_db": -50}},
+ "ds": {"ligado": true, "modelo": "OD-TSTenn", "motivo": "", "params": {"gain": 20, "level": 70, "tone": 55}},
+ "amp": {"ligado": true, "modelo": "OD-MarJ900", "motivo": "", "params": {"gain": 60, "level": 55, "bass": 55, "middle": 65, "treble": 60, "pres": 55, "bright": 40}},
+ "cab": {"ligado": true, "modelo": "Mar960BV30", "params": {"level": 70, "low_cut_hz": 80, "high_cut_hz": 8000}},
+ "eq": {"ligado": false}, "mod": {"ligado": false}, "dly": {"ligado": false}, "rev": {"ligado": true, "modelo": "Room", "params": {"decay": 30, "tone": 50, "mix": 15}},
+ "dicas": ["1 ou 2 dicas de como tocar"]}], "limitacoes": [], "dicas_gerais": []}`;
+}
 /* ========= Copiar ========= */
 function toneText(){
   const r = state.result;
   const lines = [`Timbre Certo · ${r.musica} (${r.artista})`, `Afinação: ${r.afinacao}`];
+  if(r.pedal === "mk300"){
+    r.partes.forEach((p,i) => {
+      lines.push("", `[${i+1}] ${p.nome}${p.quando ? ` (${p.quando})` : ""}`, `Guitarra: ${PICK[p.captador]} · vol ${p.volume_guitarra} · tone ${p.tone_guitarra}`);
+      MK_MODULES.forEach(M => {
+        const m = p.mk[M.k]; if(!m.ligado) return;
+        const ps = M.params.filter(k => m.params[k] !== undefined).map(k => `${MK_PNAME[k] || k} ${m.params[k]}${(MK_RANGE[k] || [0,0,0,""])[3]}`).join(", ");
+        lines.push(`${M.n}: ${m.modelo}${ps ? ` · ${ps}` : ""}`);
+      });
+    });
+    return lines.join("\n");
+  }
   r.partes.forEach((p,i) => {
     const cab = (state.mode === "amp" || !p.ir.ligado) ? "off" : `${p.ir.slot} ${CABS[p.ir.slot]}`;
     lines.push("", `[${LETTERS[i]}] ${p.nome}`,
@@ -1218,6 +1537,8 @@ function applyCfg(c){
   if(c.bank) state.cfg.bank = int(c.bank,1,9,9);
   if(typeof c.key === "string") state.cfg.key = c.key.trim();
   if(c.model) state.cfg.model = str(c.model);
+  if(c.pedal === "mk300" || c.pedal === "tankg") state.cfg.pedal = c.pedal;
+  if(c.mkPreset) state.cfg.mkPreset = int(c.mkPreset,1,160,81);
   state.cfg.usbAudio = c.usbAudio === true;
   if(c.mode === "amp" || c.mode === "fone") state.mode = c.mode;
 }
@@ -1261,8 +1582,29 @@ document.addEventListener("click", async ev => {
     if(act === "regen"){ const r = state.result; $("#q").value = `${r.musica} — ${r.artista}`; generate(true, {titulo:r.musica, artista:r.artista, capa:r.capa}); }
     else if(act === "copy"){ try{ await navigator.clipboard.writeText(toneText()); t.textContent = "Copiado"; setTimeout(() => t.textContent = "Copiar timbre", 1800); }catch(e){ t.textContent = "Não deu para copiar"; } }
     else if(act === "keep") keepTone();
-    else if(act === "usb"){ msg("Procurando a Tank-G no cabo…"); await connectUSB(); render(); }
-    else if(act === "ble"){ msg("Escolha a Tank-G na lista do Bluetooth…"); await connectBLE(); render(); }
+    else if(act === "usb"){ msg(`Procurando a ${pedalName()} no cabo…`); await connectUSB(); render(); }
+    else if(act === "ble"){ msg(`Escolha a ${pedalName()} na lista do Bluetooth…`); await connectBLE(); render(); }
+    else if(act === "mkid"){
+      Diag.add("out", "--- pergunta de identidade (MIDI padrão) ---");
+      await TankMidi.send({data:MK_ID_REQ});
+      await sleep(900); await Diag.drain(); render();
+      msg(Diag.heard() ? "A MK300 respondeu. Continue com os outros passos." : "Sem resposta ainda. Siga para os próximos passos mesmo assim.", Diag.heard() ? "okay" : "");
+    }
+    else if(act === "mkpc"){
+      const n = Math.min(160, state.cfg.mkPreset + state.part);
+      Diag.add("out", `--- troca de programa para o preset ${n} ---`);
+      await TankMidi.send({data:[0xC0, (n - 1) & 0x7F]});
+      await sleep(700); await Diag.drain(); render();
+      msg(`Mandei a troca para o preset ${n}${n > 128 ? " (acima de 128 a troca simples não alcança)" : ""}. A tela da MK300 mudou? Escreva "mudou para P${n}" ou "não mudou" e toque em Marcar.`);
+    }
+    else if(act === "mkmark"){
+      const i = $("#mkMark"), txt = str(i && i.value);
+      if(!txt){ if(i) i.focus(); return; }
+      await Diag.drain();
+      Diag.add("out", `### ${txt}`);
+      i.value = ""; render();
+      msg("Marcado. Faça a próxima mudança na MK300 e marque de novo.", "okay");
+    }
     else if(act === "disc"){ await disconnectTank(); state.connTest = null; render(); }
     else if(act === "cfg"){ openCfg(); }
     else if(act === "checkupd"){ dlg.close ? dlg.close() : dlg.removeAttribute("open"); checkUpdate(true); }
@@ -1296,9 +1638,9 @@ document.addEventListener("click", async ev => {
     else if(act === "ctYes"){ state.connTest = "ok"; render(); msg("Conexão confirmada. Agora toque em Testar para ouvir o timbre.", "okay"); }
     else if(act === "ctNo"){ state.connTest = "fail"; render(); }
     else if(act === "copylog"){
-      const txt = [`Timbre Certo ${($("#appVer") && $("#appVer").textContent) || ""} · conexão ${Tank.mode || Tank.kind}`, ...Diag.lines].join("\n");
+      const txt = [`Timbre Certo ${($("#appVer") && $("#appVer").textContent) || ""} · ${pedalName()} · ${Tank.name || ""} · conexão ${Tank.mode || Tank.kind}`, ...Diag.lines].join("\n");
       try{ await navigator.clipboard.writeText(txt); t.textContent = "Copiado"; }catch(e){ t.textContent = "Não deu para copiar"; }
-      setTimeout(() => { t.textContent = "Copiar diagnóstico"; }, 1800);
+      setTimeout(() => { t.textContent = isMK() ? "Copiar captura" : "Copiar diagnóstico"; }, 1800);
     }
     else if(act === "saveNo"){ state.pendingSave = null; render(); }
     else if(act === "saveYes"){
@@ -1344,6 +1686,7 @@ function openCfg(){
   $("#cfgKey").value = state.cfg.key || ""; $("#cfgModel").value = state.cfg.model || "gemini-2.5-flash";
   $("#cfgGuitar").value = state.cfg.guitar; $("#cfgBank").value = state.cfg.bank;
   $("#cfgUsbAudio").checked = !!state.cfg.usbAudio;
+  $("#cfgPedal").value = state.cfg.pedal; $("#cfgMkPreset").value = state.cfg.mkPreset;
   if(dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
 }
 $("#openCfg").addEventListener("click", openCfg);
@@ -1355,8 +1698,12 @@ $("#cfgForm").addEventListener("submit", ev => {
   state.cfg.guitar = $("#cfgGuitar").value.trim() || DEFAULT_GUITAR;
   state.cfg.bank = int($("#cfgBank").value,1,9,9);
   state.cfg.usbAudio = $("#cfgUsbAudio").checked;
+  const pedalBefore = state.cfg.pedal;
+  state.cfg.pedal = $("#cfgPedal").value === "tankg" ? "tankg" : "mk300";
+  state.cfg.mkPreset = int($("#cfgMkPreset").value,1,160,81);
   dlg.close ? dlg.close() : dlg.removeAttribute("open");
-  saveCfg(); hideStatus(); render();
+  if(pedalBefore !== state.cfg.pedal){ disconnectTank(); if(state.isExample) state.result = isMK() ? EXAMPLE_MK : EXAMPLE; }
+  saveCfg(); hideStatus(); setConn(); renderSuggestions(); render();
 });
 
 /* Voz (reconhecimento nativo do Android) */
@@ -1415,6 +1762,7 @@ async function doUpdate(){
 
 /* Início */
 applyCfg(lsGet(LS_CFG, {}));
+if(isMK()) state.result = EXAMPLE_MK;
 state.saved = lsGet(LS_KEY, []);
 if(state.mode === "amp") $("#modeAmp").checked = true;
 render(); renderSaved(); setConn(); loadDB();
