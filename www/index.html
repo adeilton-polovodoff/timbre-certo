@@ -749,7 +749,7 @@ function aeXfer(pkt, minlen, ms = 4000){
   const run = async () => {
     if(!MK.id) throw {pt:"Conecte a MK300 primeiro."};
     MK.rx = [];
-    const done = new Promise((ok, no) => { MK.wait = () => { if(MK.rx.length >= minlen && aeFull()){ MK.wait = null; Diag.add("in", hexs(MK.rx.slice(0, 20)) + (MK.rx.length > 20 ? ` … (${MK.rx.length} bytes)` : "")); ok(MK.rx.slice()); } }; setTimeout(() => { if(MK.wait){ MK.wait = null; Diag.add("in", `sem resposta (${MK.rx.length} bytes: ${hexs(MK.rx.slice(0, 16))})`); no({pt:"A MK300 não respondeu pelo Bluetooth. Chegue o celular mais perto, desconecte e conecte de novo."}); } }, ms); });
+    const done = new Promise((ok, no) => { const w = () => { if(MK.wait === w && MK.rx.length >= minlen && aeFull()){ MK.wait = null; Diag.add("in", hexs(MK.rx.slice(0, 20)) + (MK.rx.length > 20 ? ` … (${MK.rx.length} bytes)` : "")); ok(MK.rx.slice()); } }; MK.wait = w; setTimeout(() => { if(MK.wait === w){ MK.wait = null; Diag.add("in", `sem resposta (${MK.rx.length} bytes: ${hexs(MK.rx.slice(0, 16))})`); no({pt:"A MK300 não respondeu pelo Bluetooth. Chegue o celular mais perto, desconecte e conecte de novo."}); } }, ms); });
     Diag.add("out", hexs(pkt.slice(0, 22)) + (pkt.length > 22 ? ` … (${pkt.length} bytes)` : ""));
     try{ await BLE.writeWithoutResponse({deviceId:MK.id, service:AE_SVC, characteristic:AE_WR, value:toHex(pkt)}); }
     catch(e){ MK.wait = null; Diag.add("out", `falhou ao enviar: ${errText(e, String(e && e.message || e))}`); throw {pt:"O celular não conseguiu mandar para a MK300. Desconecte e conecte de novo."}; }
@@ -757,18 +757,25 @@ function aeXfer(pkt, minlen, ms = 4000){
   };
   const p = MK.lock.then(run, run); MK.lock = p.catch(() => {}); return p;
 }
+// A MK300 às vezes demora a responder (carregando amp/IR): espera mais e manda de novo (ler e escrever o mesmo valor é seguro)
+async function aeXferRetry(pkt, minlen){
+  for(let t = 0; ; t++){
+    try{ return await aeXfer(pkt, minlen, t ? 7000 : 4000); }
+    catch(e){ if(t >= 2 || !MK.id) throw e; Diag.add("out", "tentando de novo…"); await sleep(600); }
+  }
+}
 async function aeRead(addr, size, typ = 4){
   const out = [];
   for(let off = 0; off < size; off += 400){
     const n = Math.min(400, size - off);
-    const r = await aeXfer(aeFrame(0x23, [typ, ...leBytes(addr + off, 4), ...leBytes(n, 3)]), 15);
+    const r = await aeXferRetry(aeFrame(0x23, [typ, ...leBytes(addr + off, 4), ...leBytes(n, 3)]), 15);
     if(r[2] !== 0x23) throw {pt:"A MK300 recusou a leitura."};
     out.push(...r.slice(14, 14 + n));
   }
   return out;
 }
 async function aeWrite(addr, data){
-  const r = await aeXfer(aeFrame(0x22, [4, ...leBytes(addr, 4), ...leBytes(data.length, 3), ...data]), 8);
+  const r = await aeXferRetry(aeFrame(0x22, [4, ...leBytes(addr, 4), ...leBytes(data.length, 3), ...data]), 8);
   if(!(r[2] === 0 && r[6] === 0)){ Diag.add("in", `recusou escrita em ${addr.toString(16)}: ${hexs(r.slice(0, 12))}`); throw {pt:"A MK300 recusou a mudança. Copie o diagnóstico e me mande."}; }
 }
 async function connectMK(){
@@ -808,7 +815,7 @@ async function mkApply(p){
   for(const B of MK_BLOCKS){
     const m = p.mk[B.k], b = B.id;
     if(m.ligado){
-      if(buf[54 + b] !== m.idx){ await aeWrite(MK_BUF + 54 + b, [m.idx]); await sleep(80); changes++; }
+      if(buf[54 + b] !== m.idx){ await aeWrite(MK_BUF + 54 + b, [m.idx]); await sleep(["amp","cab","ds"].includes(B.k) ? 400 : 120); changes++; }
       const kn = B.m[m.idx][1];
       if(Object.keys(m.params).length){
         const cur = await aeRead(MK_BUF + 66 + 24*b, 24);
@@ -819,7 +826,7 @@ async function mkApply(p){
       }
     }
     const en = m.ligado ? 1 : 0;
-    if(buf[43 + b] !== en){ await aeWrite(MK_BUF + 43 + b, [en]); changes++; }
+    if(buf[43 + b] !== en){ await aeWrite(MK_BUF + 43 + b, [en]); changes++; await sleep(["amp","cab","ds"].includes(B.k) ? 400 : 80); }
   }
   // confere lendo de volta
   const got = await aeRead(MK_BUF, 448);
