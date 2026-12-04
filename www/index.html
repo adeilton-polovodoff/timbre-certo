@@ -370,7 +370,7 @@ footer{margin-top:48px;color:#6c7a75;font-size:13px;max-width:75ch}
     <input id="cfgKey" type="password" autocomplete="off" placeholder="Cole aqui a chave">
     <p class="muted" style="font-size:13px;margin:6px 0 0">Crie em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--teal)">aistudio.google.com/apikey</a>, toque em "Create API key" e copie. Fica salva só neste aparelho.</p>
     <label for="cfgModel">Modelo do Gemini</label>
-    <input id="cfgModel" type="text" autocomplete="off" placeholder="gemini-2.5-flash">
+    <input id="cfgModel" type="text" autocomplete="off" placeholder="gemini-3.5-flash">
     <label for="cfgPedal">Sua pedaleira</label>
     <select id="cfgPedal" style="width:100%">
       <option value="mk300">M-VAVE MK300</option>
@@ -412,6 +412,7 @@ const LABEL = {chorus:"Chorus",phaser:"Phaser",tremolo:"Tremolo",analog:"Analog"
 const PICK = ["","Ponte (humbucker)","Ponte + meio","Meio","Meio + braço","Braço"];
 const PICK_SHORT = ["","Ponte","Ponte+meio","Meio","Meio+braço","Braço"];
 const LETTERS = ["A","B","C","D"];
+const DEFAULT_MODEL = "gemini-3.5-flash";
 const DEFAULT_GUITAR = "Seizi Fun Katana Musashi HSS (canhota): humbucker cerâmico na ponte, 2 singles cerâmicos Seizi Chidori (meio e braço), chave de 5 posições, 1 volume e 2 tones, cordas .009";
 
 /* ========= Dados da MK300 =========
@@ -944,7 +945,7 @@ const EXAMPLE_MK = normResult({
 });
 
 /* ========= Estado ========= */
-const state = { result: EXAMPLE, isExample: true, part: 0, mode: "fone", query: "", parte: "toda", savedId: null, saved: [], cfg: {guitar: DEFAULT_GUITAR, bank: 9, key: "", model: "gemini-2.5-flash", pedal: "mk300", mkPreset: 81}, pendingSave: null };
+const state = { result: EXAMPLE, isExample: true, part: 0, mode: "fone", query: "", parte: "toda", savedId: null, saved: [], cfg: {guitar: DEFAULT_GUITAR, bank: 9, key: "", model: DEFAULT_MODEL, pedal: "mk300", mkPreset: 81}, pendingSave: null };
 const isMK = () => state.cfg.pedal === "mk300";
 const pedalName = () => isMK() ? "MK300" : "Tank-G";
 
@@ -1244,12 +1245,15 @@ let searchBlockedUntil = 0;
 async function gemini(body, signal){
   const key = state.cfg.key;
   // Se um modelo não existir (404) ou estourar a cota (429), tenta o próximo; os "lite" têm cota grátis maior
-  const models = [...new Set([state.cfg.model || "gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash", "gemini-flash-lite-latest", "gemini-2.5-flash-lite"])];
+  // Os modelos 2.x foram desligados pelo Google (out/2026); a lista segue para os atuais e os "lite" (cota grátis maior)
+  const models = [...new Set([state.cfg.model || DEFAULT_MODEL, "gemini-3.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"])];
   let res;
   for(const model of models){
     if(skipModels.has(model)) continue;
     res = await postJSON(`${GEMINI}${encodeURIComponent(model)}:generateContent`, {"Content-Type":"application/json","x-goog-api-key":key}, body, signal);
     if(res.status === 404) { skipModels.add(model); continue; }
+    // modelo que não aceita algum ajuste do pedido (ex.: pesquisa ou "thinking"): tenta o próximo
+    if(res.status === 400 && /thinking|not supported|unsupported|not enabled/i.test(str(res.data && res.data.error && res.data.error.message))) continue;
     if(res.status === 429){ if(body.tools){ searchBlockedUntil = Date.now() + 10*60*1000; break; } continue; }
     break;
   }
@@ -1305,7 +1309,7 @@ function aiError(e){
   if(m.includes("api key") || m.includes("api_key") || e.status === 401 || e.status === 403) return "A chave do Gemini não foi aceita. Confira em Ajustes.";
   if(e.status === 429) return "A cota grátis da sua chave do Gemini acabou por agora (já tentei os modelos mais leves). A assinatura Gemini Premium não vale para a chave da API: ela usa a cota grátis do Google AI Studio. Espere alguns minutos, ou ative o faturamento no AI Studio para ter cota maior. As músicas do banco continuam abrindo na hora." + (m ? ` Detalhe do Google: ${str(e.message).slice(0,140)}` : "");
   if(e.status === 400) return "O Gemini recusou o pedido (400). Detalhe: " + str(e && e.message).slice(0,200);
-  if(e.status === 404) return "Esse modelo do Gemini não existe mais. Troque o modelo em Ajustes (ex.: gemini-2.5-flash).";
+  if(e.status === 404) return "Esse modelo do Gemini não existe mais. Troque o modelo em Ajustes (ex.: gemini-3.5-flash).";
   if(e && e.name === "AbortError") return "Cancelado.";
   return `Falha ao falar com o Gemini${e && e.status ? ` (${e.status})` : ""}. Confira a internet e tente de novo.${m ? ` Detalhe: ${str(e.message).slice(0,160)}` : ""}`;
 }
@@ -1331,8 +1335,8 @@ async function generate(regen, meta){
   const promptPlain = isMK() ? buildPromptMK(q, state.parte, state.mode, state.cfg.guitar, false) : buildPrompt(q, state.parte, state.mode, state.cfg.guitar, "", false);
   // Tentativas, da mais rápida e completa para a mais simples
   const tries = [
-    {search:true,  body:{contents:[{role:"user", parts:[{text:promptSearch}]}], tools:[{google_search:{}}], generationConfig:{temperature:temp, thinkingConfig:{thinkingBudget:0}}}},
-    {search:false, body:{contents:[{role:"user", parts:[{text:promptPlain}]}], generationConfig:{temperature:temp, responseMimeType:"application/json", thinkingConfig:{thinkingBudget:0}}}},
+    {search:true,  body:{contents:[{role:"user", parts:[{text:promptSearch}]}], tools:[{google_search:{}}], generationConfig:{temperature:temp}}},
+    {search:false, body:{contents:[{role:"user", parts:[{text:promptPlain}]}], generationConfig:{temperature:temp, responseMimeType:"application/json"}}},
     {search:false, body:{contents:[{role:"user", parts:[{text:promptPlain}]}], generationConfig:{temperature:temp, responseMimeType:"application/json"}}}
   ];
   let lastErr = null;
@@ -1613,7 +1617,7 @@ function applyCfg(c){
   if(c.guitar) state.cfg.guitar = str(c.guitar);
   if(c.bank) state.cfg.bank = int(c.bank,1,9,9);
   if(typeof c.key === "string") state.cfg.key = c.key.trim();
-  if(c.model) state.cfg.model = str(c.model);
+  if(c.model) state.cfg.model = /gemini-(1|2)\./.test(str(c.model)) ? DEFAULT_MODEL : str(c.model);
   if(c.pedal === "mk300" || c.pedal === "tankg") state.cfg.pedal = c.pedal;
   if(c.mkPreset) state.cfg.mkPreset = int(c.mkPreset,1,160,81);
   state.cfg.usbAudio = c.usbAudio === true;
@@ -1752,7 +1756,7 @@ $("#savedLink").addEventListener("click", () => { switchTab("salvos"); window.sc
 /* Ajustes */
 const dlg = $("#cfg");
 function openCfg(){
-  $("#cfgKey").value = state.cfg.key || ""; $("#cfgModel").value = state.cfg.model || "gemini-2.5-flash";
+  $("#cfgKey").value = state.cfg.key || ""; $("#cfgModel").value = state.cfg.model || DEFAULT_MODEL;
   $("#cfgGuitar").value = state.cfg.guitar; $("#cfgBank").value = state.cfg.bank;
   $("#cfgUsbAudio").checked = !!state.cfg.usbAudio;
   $("#cfgPedal").value = state.cfg.pedal; $("#cfgMkPreset").value = state.cfg.mkPreset;
@@ -1763,7 +1767,7 @@ $("#cfgCancel").addEventListener("click", () => dlg.close ? dlg.close() : dlg.re
 $("#cfgForm").addEventListener("submit", ev => {
   ev.preventDefault();
   state.cfg.key = $("#cfgKey").value.trim();
-  state.cfg.model = $("#cfgModel").value.trim() || "gemini-2.5-flash";
+  state.cfg.model = $("#cfgModel").value.trim() || DEFAULT_MODEL;
   state.cfg.guitar = $("#cfgGuitar").value.trim() || DEFAULT_GUITAR;
   state.cfg.bank = int($("#cfgBank").value,1,9,9);
   state.cfg.usbAudio = $("#cfgUsbAudio").checked;
