@@ -749,8 +749,10 @@ function aeXfer(pkt, minlen, ms = 4000){
   const run = async () => {
     if(!MK.id) throw {pt:"Conecte a MK300 primeiro."};
     MK.rx = [];
-    const done = new Promise((ok, no) => { MK.wait = () => { if(MK.rx.length >= minlen && aeFull()){ MK.wait = null; ok(MK.rx.slice()); } }; setTimeout(() => { if(MK.wait){ MK.wait = null; no({pt:"A MK300 não respondeu pelo Bluetooth. Chegue o celular mais perto, desconecte e conecte de novo."}); } }, ms); });
-    await BLE.writeWithoutResponse({deviceId:MK.id, service:AE_SVC, characteristic:AE_WR, value:toHex(pkt)});
+    const done = new Promise((ok, no) => { MK.wait = () => { if(MK.rx.length >= minlen && aeFull()){ MK.wait = null; Diag.add("in", hexs(MK.rx.slice(0, 20)) + (MK.rx.length > 20 ? ` … (${MK.rx.length} bytes)` : "")); ok(MK.rx.slice()); } }; setTimeout(() => { if(MK.wait){ MK.wait = null; Diag.add("in", `sem resposta (${MK.rx.length} bytes: ${hexs(MK.rx.slice(0, 16))})`); no({pt:"A MK300 não respondeu pelo Bluetooth. Chegue o celular mais perto, desconecte e conecte de novo."}); } }, ms); });
+    Diag.add("out", hexs(pkt.slice(0, 22)) + (pkt.length > 22 ? ` … (${pkt.length} bytes)` : ""));
+    try{ await BLE.writeWithoutResponse({deviceId:MK.id, service:AE_SVC, characteristic:AE_WR, value:toHex(pkt)}); }
+    catch(e){ MK.wait = null; Diag.add("out", `falhou ao enviar: ${errText(e, String(e && e.message || e))}`); throw {pt:"O celular não conseguiu mandar para a MK300. Desconecte e conecte de novo."}; }
     return done;
   };
   const p = MK.lock.then(run, run); MK.lock = p.catch(() => {}); return p;
@@ -1109,7 +1111,7 @@ function mkSendHTML(){
     </div>
     ${conn ? `<p class="send-msg">"Testar" muda o som na hora, no preset em que a pedaleira está. "Pôr no preset" vai para o P${preset}, monta o timbre e depois é só apertar <b>SAVE</b> na MK300 (ela pisca) para gravar.</p>` : ""}
     <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada: ${esc(MK.name)}.` : "Ainda não conectada.")}</p>
-    ${conn ? `<details class="diag" id="diagBox"><summary>Diagnóstico</summary>
+    ${conn ? `<details class="diag" id="diagBox" open><summary>Diagnóstico</summary>
       <pre id="diagLog">${esc(Diag.lines.slice(-40).join("\n") || "Nada ainda.")}</pre>
       <button class="btn" type="button" data-act="copylog">Copiar diagnóstico</button></details>` : ""}
   </div>`;
