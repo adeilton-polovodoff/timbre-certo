@@ -415,61 +415,47 @@ const LETTERS = ["A","B","C","D"];
 const DEFAULT_GUITAR = "Seizi Fun Katana Musashi HSS (canhota): humbucker cerâmico na ponte, 2 singles cerâmicos Seizi Chidori (meio e braço), chave de 5 posições, 1 volume e 2 tones, cordas .009";
 
 /* ========= Dados da MK300 =========
-   Nomes dos modelos como aparecem na tela da MK300 (lista do firmware), na ordem da pedaleira.
-   Prefixos: CL limpo, OD overdrive/crunch, DS distorção, AC violão, Bass baixo; FZ fuzz, BT boost. */
-const MK_AMPS = ["CL-UweTwins","CL-UKC30","OD-MarVM410","OD-MarVicto","DS-RandSanat","DS-MarsFD100","DS-EagleS","DS-DiselHgn","DS-EV5150Com","CL-FORTIN","CL-MessMkt","CL-CA-tweed","OD-BogSV20","DS-JuiceJIM","DS-SurSL68","BassADAtube","BassAlmbic","BassGKmb21","BassTrTrad","BasMaT501",
-  "CL-BogBlue","CL-BogSh20","DS-BogSh20+","DS-BogES20","CL-MessMk35","CL-MessStar","DS-MessDR","DS-MessDR+","CL-FenDvCom","CL-Fen65","OD-Fen65p","CL-Fen66","CL-Fen94","CL-FenRed","OD-Fenftman","CL-FenBM59","CL-FenBM67","DS-MarJpCom","OD-MarJ900","DS-MarJ900+",
-  "DS-MarJ2000","DS-Mar2555","DS-Mar59","DS-Mar69","OD-MarSV20","DS-MarSV20+","DS-CusPT50","CL-OgTB50","DS-OgRB100+","OD-TKGemCom","DS-LnyG100L","OD-SurSL68","DS-SurSL68+","CL-SurBr35","DS-SurBr35+","OD-EngPB2","DS-EngPB2+","DS-EngMK60","CL-Pey6534","DS-Pey6505",
-  "DS-Pey5150","OD-Sold100","DS-Sold100+","OD-SoldH25","DS-SoldH25+","CL-DieV4C2","DS-DieV4C3","OD-DieV2","CL-TwoRB","CL-TwoRC","OD-Fman100","DS-Fman100+","CL-GojaX","DS-GojaX","DS-RanllDia","DS-RanllSat","CL-MatDC30","OD-MatLG15","CL-Brit1","OD-Brit2",
-  "DS-Brit3","OD-SuperCom","CL-Magan50","OD-FenBDVL","CL-J120Com","OD-DumOD","OD-TimHson","DS-SplNito","DS-DwodNig","DS-Omga","AC-Petrucci","AC-FenRa","AC-Bens","AC-BClassic","AC-D45","BassSVTCL","BassAG751","BassAGTH","BassT21VT","BassT21VT+",
-  "BassSan1","BassSan2","BassSan3","BassMaTA","BassMaLM4","BassMaLMV","BassPJ200","BassPJ400","BassPJCUB","BassMes400","BassMes400","BassBman10","BassBman70","BassFenRum","BassDark7k","BassDarkVT","BassHiwaDR","BassHake","BassOgAD200","BassRlan"];
-// Pistas do amp real por trás de cada nome (ajudam a IA a escolher; aproximadas)
-const MK_AMP_HINT = {"CL-UweTwins":"Fender Twin","CL-UKC30":"Vox AC30","OD-MarVM410":"Marshall JVM410","OD-MarVicto":"Victory","DS-RandSanat":"Randall Satan","DS-MarsFD100":"Marshall AFD100 (Slash)","DS-EagleS":"ENGL Savage","DS-DiselHgn":"Diezel Hagen","DS-EV5150Com":"EVH 5150 III","CL-FORTIN":"Fortin","CL-MessMkt":"Mesa Mark IV","CL-CA-tweed":"Fender Tweed","OD-BogSV20":"Bogner Shiva","DS-JuiceJIM":"Orange (Jim Root)","DS-SurSL68":"Suhr SL68 (Plexi moderno)",
-  "CL-BogBlue":"Bogner Ecstasy azul","CL-BogSh20":"Bogner Shiva limpo","DS-BogSh20+":"Bogner Shiva drive","DS-BogES20":"Bogner Ecstasy","CL-MessMk35":"Mesa Mark V 35","CL-MessStar":"Mesa Lone Star","DS-MessDR":"Mesa Dual Rectifier","DS-MessDR+":"Mesa Dual Rectifier mais ganho","CL-FenDvCom":"Fender Deville","CL-Fen65":"Fender '65 (Deluxe/Twin)","OD-Fen65p":"Fender '65 forçado","CL-Fen66":"Fender '66","CL-Fen94":"Fender '94","CL-FenRed":"Fender Twin Red Knob","OD-Fenftman":"Fender crunch","CL-FenBM59":"Fender Bassman '59","CL-FenBM67":"Fender Bassman '67",
-  "DS-MarJpCom":"Marshall","OD-MarJ900":"Marshall JCM900","DS-MarJ900+":"Marshall JCM900 mais ganho","DS-MarJ2000":"Marshall JCM2000/DSL","DS-Mar2555":"Marshall Silver Jubilee","DS-Mar59":"Marshall Super Lead '59 (Plexi)","DS-Mar69":"Marshall '69 (Plexi)","OD-MarSV20":"Marshall SV20 (Plexi)","DS-MarSV20+":"Marshall SV20 forçado","CL-OgTB50":"Orange","DS-OgRB100+":"Orange Rockerverb","DS-LnyG100L":"Laney GH100L","OD-SurSL68":"Suhr SL68","DS-SurSL68+":"Suhr SL68 mais ganho","CL-SurBr35":"Suhr Badger","DS-SurBr35+":"Suhr Badger drive",
-  "OD-EngPB2":"ENGL Powerball II","DS-EngPB2+":"ENGL Powerball II mais ganho","DS-EngMK60":"ENGL","CL-Pey6534":"Peavey 6534+","DS-Pey6505":"Peavey 6505","DS-Pey5150":"Peavey 5150","OD-Sold100":"Soldano SLO-100","DS-Sold100+":"Soldano SLO-100 lead","OD-SoldH25":"Soldano Hot Rod 25","DS-SoldH25+":"Soldano Hot Rod lead","CL-DieV4C2":"Diezel VH4 canal 2","DS-DieV4C3":"Diezel VH4 canal 3","OD-DieV2":"Diezel","CL-TwoRB":"Two-Rock","CL-TwoRC":"Two-Rock","OD-Fman100":"Friedman BE-100","DS-Fman100+":"Friedman BE-100 mais ganho",
-  "DS-RanllDia":"Randall Diavlo","DS-RanllSat":"Randall Satan","CL-MatDC30":"Matchless DC-30","OD-MatLG15":"Matchless Lightning","CL-Brit1":"britânico limpo","OD-Brit2":"britânico crunch","DS-Brit3":"britânico distorção","CL-Magan50":"Magnatone","OD-FenBDVL":"Fender Blues Deluxe","CL-J120Com":"Roland JC-120","OD-DumOD":"Dumble Overdrive Special","DS-SplNito":"Splawn Nitro"};
-const MK_CABS = ["ENGLProV30s","Sperimental","Juice4x12V30","Mess Bog","FdChamp","FdPrJunir","Mar960BV30","DizzlV30","Electrovoice","MessRectv30","TwinJensenC","TwedDlx1x12","FdShowman","J120Rolnd","AC30Silvers","BassAguila25","BassJensen10","BassStudio22","BassAmpg410","BassEDN300",
-  "FenTwed","FenChap","FenDelu","FenBface","FenMnTw","FenTwin","FenBman","FenPrin2","FenProJ","FenTChap","MessOS","MessBRO","MessIM24","MessREC","MessStdio","MessStito","MessNom","Mar60","Mar36","MarMG15R",
-  "MarJ2000","MarMfour","MarPlx","MarVal4","MarVal2","MarVS412","ENG412","ENG412+","ENG412P","OgP412","OgP212","OgV30","Pey5150","PeyDeBlu","PeyDeBlu+","SoldHor","SoldSC412","SoldSC212","SoldAng412","Alton212",
-  "BogUx","DieV30","FimanVt","HaBtonV","Ranll","VHTDeli","VxAc15","VxAc30","CeleAt","CeleBlue","AC-CeCrm","AC-CeVine","AC-EmG112","AC-EmG212","AC-Se210","AC-SeTV20","AC-SeGol","AC-SeVin","AC-CateEx","AC-CateFw",
-  "BassAm210","BassAm410","BassAm810","BassSR15","BassPeyTS","BassEbPro","BassHake","BassTcBc","BassSuns","BassMessRR","BassCeleV","BassSunVin","BassEleVoEv","BassOgPPC","BassEdn","BassMaMM","BassAshMag","BassGKbx","BassRlanMc","BassUdio"];
-const MK_DS = ["OD-BDTWOOW","OD-ONEE","OD-THREEE","OD-SDONEE","OD-AngChar","OD-DarkF","OD-DarkF+","OD-KlonC","OD-MrSug","OD-TSTenn","OD-XBBP","OD-Eight0E","OD-Mvave1","OD-Mvave2","OD-ProRat","DS-ONEE","DS-DATWOO","DS-MZTWOO","DS-HMTWOO","DS-MLTWOO",
-  "DS-MTTWOO","DS-ONEEW","DS-DodG69","DS-Mvave","DS-WalALH","FZ-FIVEE","FZ-TFourr","FZ-BigMff","BT-FBTWOO","BT-Mvave","BOD-BTK","BOD-BTK+","BOD-GuyFlip","BOD-Ffd2M","BOD-DCXX","BFZ-MxrrD","BFZ-EhxxGB","BFZ-ImppS2","BBT-Sat4HA","BBT-StuMin"];
-const MK_DS_HINT = {"OD-BDTWOOW":"Boss BD-2W Blues Driver","OD-ONEE":"Boss OD-1","OD-THREEE":"Boss OD-3","OD-SDONEE":"Boss SD-1","OD-AngChar":"Angry Charlie","OD-DarkF":"Dark Fire","OD-KlonC":"Klon Centaur","OD-MrSug":"Mr. Sugar","OD-TSTenn":"Ibanez Tube Screamer TS10","OD-XBBP":"Xotic BB Preamp","OD-Eight0E":"TS808","OD-ProRat":"ProCo RAT","DS-ONEE":"Boss DS-1","DS-DATWOO":"Boss DA-2","DS-MZTWOO":"Boss MT-2 / MZ-2","DS-HMTWOO":"Boss HM-2","DS-MLTWOO":"Boss ML-2","DS-MTTWOO":"Boss MT-2 Metal Zone","DS-ONEEW":"Boss DS-1W","DS-DodG69":"DOD Grunge 69","FZ-FIVEE":"Boss FZ-5","FZ-TFourr":"Fuzz Face / Tone Bender","FZ-BigMff":"EHX Big Muff","BT-FBTWOO":"Boss FB-2 boost"};
-const MK_WAH = ["X-Wah","Funk-Wah","Slide-Wah","Cry-Wah","Wah-Wah","Sense-Wah"];
-const MK_FX = ["Auto Wah","Lofi","Boost","A Boost","E Boost","B Boost","Boost ED","Compress","Compress Pro","F Compress","Octave","Ring"];
-const MK_GATE = ["Noise Gate","AI Ms Gate","AI Gate","Soft Gate","Hard Gate","Pro Gate"];
-const MK_EQ = ["Guitar EQ","Bass EQ","Norm EQ"];
-const MK_MOD = ["Chorus","Tri Chorus","Flanger","Tri Flanger","Tremolo","Tri Tremolo","Opto Tremolo","Phaser","Vibrato","Tri Vibrato","Opto Vibrato","Univibe","Tri Univibe","Autofilter","Phaser Stereo","Flanger Stereo","Vibe Stereo","Chorus Stereo","Tremolo Stereo","Vibrato Stereo"];
-const MK_DLY = ["Clean","Modern","Echo","Analog","Duck","Dtype","Tremolo","Filter","Dual","Lofi","Pattern","Ice","Reverse","PingPong Stereo","Modern Stereo","Echo Stereo","Analog Stereo","Dtype Stereo"];
-const MK_REV = ["Room","Hall","Plate","Spring","Shimmer","Bloom","Lofi","Swell","Room Stereo","Hall Stereo","Plate Stereo","Spring Stereo","Shimmer Stereo"];
-// Módulos na ordem da cadeia padrão da MK300
-const MK_MODULES = [
-  {k:"wah",  n:"WAH",  list:MK_WAH,  params:["posicao"]},
-  {k:"fx",   n:"FX",   list:MK_FX,   params:["sustain","level","gain","mix"]},
-  {k:"gate", n:"GATE", list:MK_GATE, params:["thd_db"]},
-  {k:"ds",   n:"DS",   list:MK_DS,   params:["gain","level","tone"]},
-  {k:"amp",  n:"AMP",  list:MK_AMPS, params:["gain","level","bass","middle","treble","pres","bright"]},
-  {k:"cab",  n:"CAB",  list:MK_CABS, params:["level","low_cut_hz","high_cut_hz"]},
-  {k:"eq",   n:"EQ",   list:MK_EQ,   params:["b1_db","b2_db","b3_db","b4_db","b5_db"]},
-  {k:"mod",  n:"MOD",  list:MK_MOD,  params:["speed","depth","mix"]},
-  {k:"dly",  n:"DLY",  list:MK_DLY,  params:["time_ms","fb","mix"]},
-  {k:"rev",  n:"REV",  list:MK_REV,  params:["decay","tone","mix"]}
-];
-const MK_PNAME = {posicao:"Posição",sustain:"Sustain",level:"Level",gain:"Gain",mix:"Mix",thd_db:"Threshold",tone:"Tone",bass:"Bass",middle:"Middle",treble:"Treble",pres:"Presence",bright:"Bright",low_cut_hz:"Low cut",high_cut_hz:"High cut",b1_db:"100 Hz",b2_db:"200 Hz",b3_db:"400 Hz",b4_db:"800 Hz",b5_db:"6 kHz",speed:"Speed",depth:"Depth",time_ms:"Time",fb:"Feedback",decay:"Decay"};
-// Faixa de cada parâmetro na MK300: [mín, máx, padrão, unidade]
-const MK_RANGE = {thd_db:[-80,-30,-55," dB"], low_cut_hz:[20,300,80," Hz"], high_cut_hz:[5000,18000,8000," Hz"], time_ms:[100,2000,400," ms"], b1_db:[-12,12,0," dB"], b2_db:[-12,12,0," dB"], b3_db:[-12,12,0," dB"], b4_db:[-12,12,0," dB"], b5_db:[-12,12,0," dB"]};
-const mkNorm = s => str(s).toLowerCase().replace(/[^a-z0-9+]/g, "");
-function mkMatch(v, list){
-  const n = mkNorm(v); if(!n) return "";
-  const hit = list.find(x => mkNorm(x) === n) || list.find(x => mkNorm(x).startsWith(n) || n.startsWith(mkNorm(x)));
-  if(hit || n.length < 4) return hit || "";
-  // a IA às vezes escreve o nome do pedal/amp real ("Tube Screamer"): procura nas pistas
-  const hints = {...MK_AMP_HINT, ...MK_DS_HINT};
-  return list.find(x => hints[x] && mkNorm(hints[x]).includes(n)) || list.find(x => hints[x] && n.includes(mkNorm(hints[x]))) || "";
+   Catálogo do firmware V73: a posição de cada modelo na lista é o número que a pedaleira usa
+   (o nº na tela é posição + 1). Fonte: projeto aberto jpfaria/mvave (MIT), que leu a lista do M-EFCS. */
+const MKCAT = [{"k":"wah","n":"WAH","m":[["X-Wah",["Value","Gain","Level"]],["Funk-Wah",["Value","Gain","Level"]],["Slide-Wah",["Value","Gain","Level"]],["Cry-Wah",["Value","Gain","Level"]],["Wah-Wah",["Speed","Q","Mix","Width","Level","Sync"]],["Sense-Wah",["Sense","Attack","Q","fPeak","Mix","Width","Level"]]]},{"k":"fx","n":"FX","m":[["Wah-Wah",["Speed","Q","Mix","Width","Level","Sync"]],["Lofi",["Bit","Level","filter"]],["Sense-Wah",["Sense","Attack","Q","fPeak","Mix","Width","Level"]],["Boost",["Gain","Level"]],["A Boost",["Gain","Bass","Mid","Treble","Level"]],["E Boost",["Gain","Bass","Mid","Treble","Level"]],["B Boost",["Gain","Bass","Mid","Treble","Level"]],["Boost ED",["Gain","Grit","Level"]],["Compress",["Sustain","Attack","Level","Blend"]],["Compress Pro",["Ratio","Gain","Knee","Thd","Attack","Level","Blend"]],["F Compress",["Ratio","Gain","Knee","Thd","Attack","Tone","Level","Blend"]],["Pitch",["High Pitch","Low Pitch","High Level","Low Level","Dry Level"]],["Octave",["High Level","Low Level","Dry Level"]],["Ring",["Freq","Mix"]],["Pitch shifter",["Semi"]],["Whammy",["Mode","Bend","Mix"]]]},{"k":"gate","n":"GATE","m":[["AI Gate",["Gate","Bias"]],["Soft Gate",["Thd"]],["Hard Gate",["Thd"]],["Pro Gate",["Att","Rel","Thd","Kw","Ratio"]],["Compress",["Sustain","Attack","Level","Blend"]],["Compress Pro",["Ratio","Gain","Knee","Thd","Attack","Level","Blend"]],["F Compress",["Ratio","Gain","Knee","Thd","Attack","Tone","Level","Blend"]],["AI Ms Gate",["Gate","Bias"]]]},{"k":"ds","n":"DS","m":[["1BLUES_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["2TS8",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["3DS1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["4DS2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["5M-VAVE_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["6M-VAVE_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["7M-VAVE_TS1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["8M-VAVE_TS2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["9SUPA_1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["10SUPA_2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["11RAT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["12RAT_BT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["13JHS_1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["14JHS_2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["15MT_1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["16MT_2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["17TDS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["18XC_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["19QC_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["20HIGAIN",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["21M-BOOSTER",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["22TS-9",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["23BIG-DR",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["24CL_BOOST",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["25BD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["26M9OS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["27M2000",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["28DS800",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["29DS900",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["30MAR-DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["31BOG_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["32SONDO",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["33MID-BOST",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["34RED_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["35MODEN_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["36SuperOD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["37BLUES_DR",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["38Black-BOX",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["39BIG-MUFF",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["40PLX",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]]]},{"k":"amp","n":"AMP","m":[["1J120_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["2J900_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["3J900_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["4J900_HV",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["5M_BLUES",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["6HORIZON",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["7M-VAVE_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["8ROOM40",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["9FD1_BR",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["10JOY_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["11M-VAVE_TS3",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["12MT100 LEAD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["13RAT_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["14RAT_CR",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["15RAT_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["16MES_RED",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["17FD_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["18FD_CH1_HOT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["19MT80 CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["20M_SUPER OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["21J800_CL_196",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["22J800_CL_AMP",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["23J800_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["24J800_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["25JOHNS_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["26DARK_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["27DARK_OD2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["28DARK_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["29VXO_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["30VXO_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["31VXO_OD2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["32VXO_OD3",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["33OR_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["34OR_CRUNCH",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["35HIGIAN",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["36HIGIAN_RED",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["37COOL_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["38JVMcrunch",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["39JV410_BOOST",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["40AXE",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["41MES_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["42M-VAVE_DS3",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["43M-VAVE_DS4",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["44M-VAVE LEAD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["45LANY_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["46LANY_CH1_BR",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["47LANY_CH2_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["48LANY_CH3_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["49ROLANS_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["50ROLANS_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["51ROLANS_TDS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["52BOOSS_METEL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["53J900_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["54J900_CH2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["55JVM_OD_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["56JVM_DS_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["57RADAL_CL_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["58RADAL_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["59RADAL_TDS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["60RADAL_HDS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["61DUMBLE_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["62JAZZ_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["63M-VAVE_TS1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["64M-VAVE_TS2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["65EHV5150_CH1",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["66EHV5150_CH2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["67EHV5150_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["68EHV5150_MT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["69XC_CL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["70XC_OD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["71XC_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["72XC_HV",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["73J2000_CL_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["74J2000_CR_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["75J2000_TR_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["76J2000_DS_FG",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["77J900_CL_57",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["78J900_DS_57",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["79MAR_METEL",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["80MAR_HV",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["81WS_JZCL_57",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["82OR_CL_ECM",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["83OR_CRUNCH",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["84OR_SWEET",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["85BOG_LEAD",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["86BOG_LEAD2",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["87BOG_LEAD3",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["88BOG_SOLO",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["89MATTER_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["90UK_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["91JHS_DS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["92JHS_TDS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["93M-VAVE_HOT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["94M-VAVE_RED",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["95M-VAVE_MT",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["96M-VAVE_BST",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["97MES_CH2_57",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["98MES_CH2_AMP",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["99MES_CH3_57",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["100MES_CH3_AM",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["101AgDb750_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["102ApSVT_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["103DgM900_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["104FenRum_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["105GkF550_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["106HkeHd50_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["107MarkLm_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["108OrgAd_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["109PjBuddy_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["110RolDb_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["111Mb400C1_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["112Mb400C2_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["113DgXu_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["114ApSp_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["115Mar50_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["116Mark500_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["117PjbCub_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["118Tc21Vt_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["119WatMod_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]],["120GKL800_BS",["Gain","Level","Bass","Middle","Treble","Reso","Pres","Bright"]]]},{"k":"cab","n":"CAB","m":[["1AC-SeVin",["Level","Low Cut","High Cut"]],["2JVM_1960_57",["Level","Low Cut","High Cut"]],["3JVM_G12_ECM",["Level","Low Cut","High Cut"]],["4DELUXE REV",["Level","Low Cut","High Cut"]],["5BOG_57",["Level","Low Cut","High Cut"]],["6FD120_7B",["Level","Low Cut","High Cut"]],["7HESS_212DM",["Level","Low Cut","High Cut"]],["8HESS_212VTY",["Level","Low Cut","High Cut"]],["9HIW412SWF",["Level","Low Cut","High Cut"]],["10MAR1960_412",["Level","Low Cut","High Cut"]],["11MESA_412_57",["Level","Low Cut","High Cut"]],["12MESA_412_EC",["Level","Low Cut","High Cut"]],["13WANGS112_EC",["Level","Low Cut","High Cut"]],["14WANGS212_EC",["Level","Low Cut","High Cut"]],["15V30_MC834",["Level","Low Cut","High Cut"]],["16V30_MD421",["Level","Low Cut","High Cut"]],["17VOX_AC30",["Level","Low Cut","High Cut"]],["18FD_TW1971",["Level","Low Cut","High Cut"]],["19FD_TW1980",["Level","Low Cut","High Cut"]],["20FD_TW1988",["Level","Low Cut","High Cut"]],["21FD_TW2000",["Level","Low Cut","High Cut"]],["22M160_Center",["Level","Low Cut","High Cut"]],["23MD421_Cente",["Level","Low Cut","High Cut"]],["24Chug_L",["Level","Low Cut","High Cut"]],["25Chug_R",["Level","Low Cut","High Cut"]],["26EV_MIX_B",["Level","Low Cut","High Cut"]],["27G12-EVH",["Level","Low Cut","High Cut"]],["28G12-EVH_CT",["Level","Low Cut","High Cut"]],["29G12-EVH_i5",["Level","Low Cut","High Cut"]],["30G12-EVH_m16",["Level","Low Cut","High Cut"]],["31Marshall_Bo",["Level","Low Cut","High Cut"]],["32BGN412V30",["Level","Low Cut","High Cut"]],["33MESA_LS",["Level","Low Cut","High Cut"]],["34MESA_CS",["Level","Low Cut","High Cut"]],["35MESA_HS",["Level","Low Cut","High Cut"]],["36Recto_112",["Level","Low Cut","High Cut"]],["37FRMAN112",["Level","Low Cut","High Cut"]],["38OR_112",["Level","Low Cut","High Cut"]],["39HIFI_OK",["Level","Low Cut","High Cut"]],["40Ranll_412",["Level","Low Cut","High Cut"]],["41OR_V30_212",["Level","Low Cut","High Cut"]],["42OR_G75_212",["Level","Low Cut","High Cut"]],["43RE_SUPER_41",["Level","Low Cut","High Cut"]],["44EGNL01_412",["Level","Low Cut","High Cut"]],["45EGNL02_412",["Level","Low Cut","High Cut"]],["46EGNL03_412",["Level","Low Cut","High Cut"]],["47MeOSick-II",["Level","Low Cut","High Cut"]],["48MeOSick-III",["Level","Low Cut","High Cut"]],["49MesaOSick-I",["Level","Low Cut","High Cut"]],["50SoldHor",["Level","Low Cut","High Cut"]],["51SoldSC412",["Level","Low Cut","High Cut"]],["52AC-SeTV20",["Level","Low Cut","High Cut"]],["53Pey5150",["Level","Low Cut","High Cut"]],["54MRSH03",["Level","Low Cut","High Cut"]],["55VA5153",["Level","Low Cut","High Cut"]],["56AC-EmG212",["Level","Low Cut","High Cut"]],["57AC-Se210",["Level","Low Cut","High Cut"]],["58CeleAt",["Level","Low Cut","High Cut"]],["59AC-SeGol",["Level","Low Cut","High Cut"]],["60AC-CateEx",["Level","Low Cut","High Cut"]],["61AC-CateFw",["Level","Low Cut","High Cut"]],["62DieV30",["Level","Low Cut","High Cut"]],["63EAGLProV30s",["Level","Low Cut","High Cut"]],["64Sperimental",["Level","Low Cut","High Cut"]],["65Peavey115",["Level","Low Cut","High Cut"]],["66Peavey112",["Level","Low Cut","High Cut"]],["67VxAc15",["Level","Low Cut","High Cut"]],["68FimanVt",["Level","Low Cut","High Cut"]],["69FenDeluX",["Level","Low Cut","High Cut"]],["70FenProJ",["Level","Low Cut","High Cut"]],["71Alton212",["Level","Low Cut","High Cut"]],["72OgP412",["Level","Low Cut","High Cut"]],["73OgV30",["Level","Low Cut","High Cut"]],["74HaBtonV",["Level","Low Cut","High Cut"]],["75MarMfour",["Level","Low Cut","High Cut"]],["76Elctrovoice",["Level","Low Cut","High Cut"]],["77J120Rolnd",["Level","Low Cut","High Cut"]],["78MessOS",["Level","Low Cut","High Cut"]],["79Mar60AV",["Level","Low Cut","High Cut"]],["80WS212_57",["Level","Low Cut","High Cut"]],["81Agula410",["Level","Low Cut","High Cut"]],["82AmpgSVT410",["Level","Low Cut","High Cut"]],["83AmpgSVT810",["Level","Low Cut","High Cut"]],["84AshB115",["Level","Low Cut","High Cut"]],["85Bareface110",["Level","Low Cut","High Cut"]],["86Bstert115",["Level","Low Cut","High Cut"]],["87DavEendD410",["Level","Low Cut","High Cut"]],["88DgD210C",["Level","Low Cut","High Cut"]],["89DgDG212N",["Level","Low Cut","High Cut"]],["90FdBman410",["Level","Low Cut","High Cut"]],["91FdBmanSf210",["Level","Low Cut","High Cut"]],["92GKRB410A",["Level","Low Cut","High Cut"]],["93GKRB410B",["Level","Low Cut","High Cut"]],["94Hark410",["Level","Low Cut","High Cut"]],["95MbSubway210",["Level","Low Cut","High Cut"]],["96OgOBC212",["Level","Low Cut","High Cut"]],["97Pey115",["Level","Low Cut","High Cut"]],["98RanRB100",["Level","Low Cut","High Cut"]],["99SR115",["Level","Low Cut","High Cut"]],["100Tace412",["Level","Low Cut","High Cut"]]]},{"k":"eq","n":"EQ","m":[["Guitar EQ 6",["100Hz","200Hz","400Hz","800Hz","1.6kHz","3.2kHz"]],["Bass EQ 7",["50Hz","120Hz","400Hz","500Hz","800Hz","4.5kHz","10k"]],["Normal EQ 10",["31.25Hz","62.5Hz","125Hz","250Hz","500Hz","1kHz","2kHz","4kHz","8kHz","16kHz"]]]},{"k":"mod","n":"MOD","m":[["Chorus",["Speed","Depth","Mix","Sync"]],["Tri Chorus",["Speed","Depth","Mix","Sync"]],["Flanger",["Speed","Depth","Fb","Mix","Sync"]],["Tri Flanger",["Speed","Depth","Fb","Mix","Sync"]],["Tremolo",["Speed","Depth","Level","Sync"]],["Tri Tremolo",["Speed","Depth","Level","Sync"]],["Opto Tremolo",["Speed","Depth","Level","Sync"]],["Phaser",["Speed","MidCut","Reso","Fb","Sync"]],["Vibrato",["Speed","Depth","Sync"]],["Tri Vibrato",["Speed","Depth","Sync"]],["Opto Vibrato",["Speed","Depth","Sync"]],["Univibe",["Speed","Depth","Mix","Sync"]],["Tri Univibe",["Speed","Depth","Mix","Sync"]],["Autofilter",["Speed","Min","Max","Mix","Fb","Sync"]],["Phaser Stereo",["Speed","Stage","Regen","Mix","Lfo","Sync"]],["Flanger Stereo",["Speed","Depth","Regen","Mix","Jet","Lfo","Sync"]],["Vibe Stereo",["Speed","Stage","Regen","Mix","Lfo","Sync"]],["Chorus Stereo",["Speed","Depth","Mode","Mix","Sync"]],["Tremolo Stereo",["Speed","Depth","Level","Mode","Sync"]],["Vibrato Stereo",["Speed","Depth","Bits","Mix","Sync"]]]},{"k":"dly","n":"DLY","m":[["Clean",["Time","Fb","Mix","Sync"]],["Modern",["Time","Fb","Mix","Phaser","Mod","Sync"]],["Echo",["Time","Fb","Mix","Sync"]],["Analog",["Time","Fb","Mix","Sync"]],["Duck",["Time","Fb","Mix","Release","Speed","Depth","Sync"]],["Dtype",["Time","Fb","Mix","Grit","Speed","Depth","Sync"]],["Tremolo",["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]],["Filter",["Time","Fb","Mix","Filter","Speed","Depth","Sync"]],["Dual",["Time","Fb","Mix","T-Mode","Speed","Depth","Sync"]],["Lofi",["Time","Fb","Mix","Grit","Speed","Depth","Sync"]],["Pattern",["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]],["Ice",["Time","Fb","Mix","Pitch","Mod","Sync"]],["Reverse",["Time","Fb","Mix","Phaser","Mod","Sync"]],["PingPong Stereo",["Time","Fb","Mix","Sync"]],["Clean Stereo",["Time","Fb","Mix","Sync"]],["Modern Stereo",["Time","Fb","Mix","Sync"]],["Echo Stereo",["Time","Fb","Mix","Sync"]],["Analog Stereo",["Time","Fb","Mix","Release","Speed","Depth","Sync"]],["Duck Stereo",["Time","Fb","Mix","Grit","Speed","Depth","Sync"]],["Dtype Stereo",["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]],["Tremolo Stereo",["Time","Fb","Mix","Filter","Speed","Depth","Sync"]],["Filter Stereo",["Time","Fb","Mix","T-Mode","Speed","Depth","Sync"]],["Dual Stereo",["Time","Fb","Mix","Grit","Speed","Depth","Sync"]],["Lofi Stereo",["Time","Fb","Mix","Pattern","Speed","Depth","Sync"]],["Pattern Stereo",["Time","Fb","Mix","Pitch","Mod","Sync"]],["Ice Stereo",["Time","Fb","Mix","Phaser","Mod","Sync"]],["Reverse Stereo",["Time","Fb","Mix","Phaser","Mod","Sync"]]]},{"k":"rev","n":"REV","m":[["Room",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Hall",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Plate",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Spring",["Decay","Mix","High Pass","Low Pass","Combs"]],["Shimmer",["Decay","Mix","Tone","Pitch","Amount"]],["Bloom",["Decay","Mix","Tone","Lend","Length"]],["Cloud",["Decay","Mix","High Pass","Low Pass","Diff"]],["Lofi",["Decay","Mix","Sample Rate","Noise Level","Mod Depth"]],["Swell",["Decay","Mix","Tone","Lend","Rise Time"]],["Room stereo",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Hall stereo",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Plate stereo",["Decay","Mix","High Pass","Low Pass","Mod Depth"]],["Spring stereo",["Decay","Mix","High Pass","Low Pass","Combs"]],["Shimmer stereo",["Decay","Mix","Tone","Pitch","Amount"]],["Bloom stereo",["Decay","Mix","Tone","Lend","Length"]],["Cloud stereo",["Decay","Mix","High Pass","Low Pass","Diff"]],["Lofi stereo",["Decay","Mix","Sample Rate","Noise Level","Mod Depth"]],["Swell stereo",["Decay","Mix","Tone","Lend","Rise Time"]]]}];
+const MK_BLOCKS = MKCAT.map((B, id) => ({...B, id, names: B.m.map(x => x[0])}));
+const MKB = Object.fromEntries(MK_BLOCKS.map(B => [B.k, B]));
+// Leitura das abreviações dos nomes (aproximada) para a IA e para mostrar na tela
+const MK_FRAG = {
+  amp: [["J120","Roland JC-120"],["J800","Marshall JCM800"],["J900","Marshall JCM900"],["J2000","Marshall JCM2000"],["JVM","Marshall JVM"],["JV410","Marshall JVM410"],["EHV5150","EVH 5150 III"],["MES","Mesa Boogie"],["VXO","Vox AC30"],["OR_","Orange"],["LANY","Laney"],["BOG","Bogner"],["RADAL","Randall"],["DUMBLE","Dumble ODS"],["UK_","Marshall britânico"],["MAR_","Marshall"],["FD","Fender"],["M_BLUES","Bluesbreaker"],["MT100","Marshall MT-100"],["ROLANS","Roland"],["DARK","alto ganho escuro (Diezel?)"],["HIGIAN","alto ganho"],["JAZZ","jazz limpo"],["RAT","ProCo RAT no amp"],["JHS","pedal JHS no amp"],["MATTER","Matchless?"],["BOOSS","Boss"],["M-VAVE","M-VAVE própria"]],
+  ds: [["BLUES_OD","Bluesbreaker"],["TS8","Ibanez TS808 Tube Screamer"],["TS-9","Ibanez TS9 Tube Screamer"],["DS1","Boss DS-1"],["DS2","Boss DS-2"],["RAT_BT","ProCo RAT"],["RAT","ProCo RAT"],["JHS","JHS"],["MT_","Boss Metal Zone"],["HIGAIN","alto ganho"],["M-BOOSTER","booster"],["BIG-DR","drive grande"],["CL_BOOST","clean boost (estilo Klon)"],["BD","Boss Blues Driver"],["DS800","Marshall JCM800 em pedal"],["DS900","Marshall JCM900 em pedal"],["MAR-DS","distorção Marshall"],["BOG_DS","distorção Bogner"],["MID-BOST","mid boost"],["MODEN_DS","distorção moderna"],["SuperOD","Boss SD-1"],["BLUES_DR","Boss Blues Driver"],["BIG-MUFF","EHX Big Muff"],["PLX","Marshall Plexi em pedal"],["M-VAVE","M-VAVE própria"]],
+  cab: [["AC-","Vox AC (Celestion)"],["JVM_1960","Marshall 1960 4x12"],["DELUXE","Fender Deluxe"],["BOG","Bogner"],["FD_TW","Fender Twin"],["FD","Fender"],["HIW","Hiwatt"],["MAR","Marshall"],["MESA","Mesa 4x12"],["V30","Celestion Vintage 30"],["VOX","Vox AC30"],["G12-EVH","Celestion G12 EVH"],["BGN","Bogner 4x12"],["Recto","Mesa Rectifier"],["FRMAN","Friedman"],["OR_","Orange"],["Ranll","Randall"],["EGNL","Engl"],["MeOSick","Mesa Oversized"],["MesaOSick","Mesa Oversized"],["Sold","Soldano"],["Pey","Peavey"],["MRSH","Marshall"],["VA5153","EVH 5153"],["Cele","Celestion"],["Die","Diezel"],["EAGL","Engl"],["Vx","Vox"],["Fen","Fender"],["Og","Orange"],["HaBton","Harley Benton"],["Elctrovoice","Electro-Voice"],["Rolnd","Roland JC-120"],["Mess","Mesa"]]
+};
+function mkHintOf(k, name){
+  const fr = MK_FRAG[k]; if(!fr) return "";
+  const n = str(name).replace(/^\d+/, "");
+  const h = fr.find(([f]) => n.toUpperCase().includes(f.toUpperCase()));
+  return h ? h[1] : "";
 }
-
+// Botões que a IA não mexe (opções de menu ou unidade desconhecida): ficam no padrão da pedaleira
+const MK_SKIP = new Set(["Sync","Mode","T-Mode","Stage","Lfo","Pattern","Bits","Low Cut","High Cut","Sample Rate","Rise Time","Pitch","Jet","Lend","Combs"]);
+// Unidade de cada botão: [mín, máx, sufixo, fator gravado na pedaleira]
+function mkUnit(block, knob){
+  if(block === "eq") return [-12, 12, " dB", 1];
+  if(knob === "Speed") return [0.1, 10, " Hz", 10];
+  if(knob === "Time") return [20, 2000, " ms", 1];
+  if(knob === "Thd") return [-80, 0, " dB", 1];
+  if(knob === "High Pitch" || knob === "Low Pitch" || knob === "Semi") return [-24, 24, " st", 1];
+  if(knob === "Bit") return [2, 24, " bit", 1];
+  return [0, 100, "", 1];
+}
+const mkNorm = s => str(s).toLowerCase().replace(/[^a-z0-9+]/g, "");
+// Acha o modelo pelo nome exato, pelo nome sem o número, pelo número ou pelo equipamento real
+function mkMatch(v, B){
+  const raw = str(v); if(!raw) return -1;
+  const n = mkNorm(raw), list = B.names;
+  let i = list.findIndex(x => mkNorm(x) === n);
+  if(i < 0) i = list.findIndex(x => mkNorm(x.replace(/^\d+/, "")) === mkNorm(raw.replace(/^\d+/, "")));
+  if(i < 0 && /^\d+$/.test(raw)) i = +raw - 1;
+  if(i < 0 && n.length >= 3) i = list.findIndex(x => mkNorm(x).includes(n) || n.includes(mkNorm(x)));
+  if(i < 0 && n.length >= 4) i = list.findIndex(x => { const h = mkNorm(mkHintOf(B.k, x)); return h && (h.includes(n) || n.includes(h)); });
+  return i >= 0 && i < list.length ? i : -1;
+}
 /* ========= Utilidades ========= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -498,16 +484,20 @@ function normPart(p, i){
 function normPartMK(p, i){
   p = p || {};
   const mods = {}, src = p.mk || p;
-  MK_MODULES.forEach(M => {
-    const m = src[M.k] || {};
-    const modelo = mkMatch(m.modelo, M.list);
-    const params = {};
-    M.params.forEach(k => {
-      const rg = MK_RANGE[k] || [0,100,50,""];
-      const v = (m.params || {})[k];
-      if(v !== undefined && v !== null && v !== "") params[k] = int(v, rg[0], rg[1], rg[2]);
+  MK_BLOCKS.forEach(B => {
+    const m = src[B.k] || {};
+    let idx = Number.isInteger(m.idx) && m.idx >= 0 && m.idx < B.names.length ? m.idx : mkMatch(m.modelo, B);
+    const pedido = idx < 0 ? str(m.modelo) : "";
+    if(idx < 0) idx = 0;
+    const knobs = B.m[idx][1], params = {};
+    Object.entries(m.params || {}).forEach(([key, v]) => {
+      const kn = knobs.find(x => mkNorm(x) === mkNorm(key));
+      if(!kn || MK_SKIP.has(kn) || v === null || v === "" || !Number.isFinite(Number(v))) return;
+      const [lo, hi] = mkUnit(B.k, kn);
+      params[kn] = Math.min(hi, Math.max(lo, Math.round(Number(v) * 10) / 10));
+      if(mkUnit(B.k, kn)[3] === 1) params[kn] = Math.round(params[kn]);
     });
-    mods[M.k] = {ligado: m.ligado === true || (M.k === "amp" && m.ligado !== false), modelo: modelo || (M.k === "amp" ? "CL-Fen65" : M.k === "cab" ? "FenTwin" : M.list[0]), pedido: modelo ? "" : str(m.modelo), params, motivo: str(m.motivo)};
+    mods[B.k] = {ligado: m.ligado === true || (B.k === "amp" && m.ligado !== false), idx, modelo: B.names[idx], pedido: pedido && m.ligado === true ? pedido : "", params, motivo: str(m.motivo)};
   });
   return {
     nome: str(p.nome) || `Parte ${i+1}`, quando: str(p.quando), descricao: str(p.descricao),
@@ -739,72 +729,105 @@ async function connectBLE(){
   try{ const r = await TankMidi.connectBluetooth({address: dev.deviceId, name: dev.name || "Tank-G"}); Object.assign(Tank, {kind:"ble", name:r.name || "Tank-G", mode:"ble"}); setConn(); }
   catch(e){ throw {pt: errText(e, "Não deu para abrir o MIDI por Bluetooth. Tente pelo cabo.")}; }
 }
-/* MK300 pelo Bluetooth: abre o aparelho, lista o que ele oferece e escuta tudo o que ele manda.
-   Se tiver o serviço padrão de Bluetooth MIDI, usa o MIDI do Android (dá para mandar e receber);
-   se não tiver, fica ouvindo direto as características do aparelho (só captura). */
-const BLE_MIDI_SVC = "03b80e5a-ede8-4b33-a751-6ce34ec4c700";
-const GATT = {deviceId:null, subs:[], writes:[]};
-const bleHex = v => (typeof v === "string" ? v.replace(/[^0-9a-f]/gi, "").replace(/(..)(?=.)/g, "$1 ").toUpperCase() : "");
-async function connectBLE_MK(){
-  if(!TankMidi || !BLE) throw {pt:"A conexão com a pedaleira funciona no app Timbre Certo instalado no Android."};
+/* ========= MK300 pelo Bluetooth (protocolo AE40) =========
+   O mesmo canal que o app M-EFCS usa. Protocolo decifrado pelo projeto aberto rafaelsupport/mk300ctl:
+   pacote 00 59 CMD LEN(3) DADOS SOMA; 0x11 = identificação, 0x22 = escreve na memória, 0x23 = lê.
+   O preset em edição fica em 0x10000000 (448 bytes): liga/desliga em +43, modelo em +54, botões em +66. */
+const AE_SVC = "0000ae40-0000-1000-8000-00805f9b34fb", AE_WR = "0000ae41-0000-1000-8000-00805f9b34fb", AE_NT = "0000ae42-0000-1000-8000-00805f9b34fb";
+const MK_BUF = 0x10000000, MK_SWITCH = 0xE0000000, MK_GLOB = 0x20000000;
+const MK = {id:null, name:"", rx:[], sub:null, lock:Promise.resolve(), wait:null};
+const leBytes = (v, n) => Array.from({length:n}, (_, i) => Math.floor(v / Math.pow(256, i)) % 256);
+const toHex = b => b.map(x => (x & 255).toString(16).padStart(2, "0")).join("");
+const fromHex = v => { const h = str(typeof v === "string" ? v : (v && v.value) || "").replace(/[^0-9a-f]/gi, ""); const o = []; for(let i = 0; i + 1 < h.length; i += 2) o.push(parseInt(h.slice(i, i+2), 16)); return o; };
+function aeFrame(cmd, payload){
+  const n = payload.length, ck = (~payload.reduce((a, x) => a + x, 0)) & 0xFF;
+  return [0x00, 0x59, cmd, n & 255, (n >> 8) & 255, (n >> 16) & 255, ...payload, ck];
+}
+function aeFull(){ const r = MK.rx; return r.length >= 6 && r.length >= 7 + (r[3] | (r[4] << 8) | (r[5] << 16)); }
+function aeXfer(pkt, minlen, ms = 4000){
+  const run = async () => {
+    if(!MK.id) throw {pt:"Conecte a MK300 primeiro."};
+    MK.rx = [];
+    const done = new Promise((ok, no) => { MK.wait = () => { if(MK.rx.length >= minlen && aeFull()){ MK.wait = null; ok(MK.rx.slice()); } }; setTimeout(() => { if(MK.wait){ MK.wait = null; no({pt:"A MK300 não respondeu pelo Bluetooth. Chegue o celular mais perto, desconecte e conecte de novo."}); } }, ms); });
+    await BLE.writeWithoutResponse({deviceId:MK.id, service:AE_SVC, characteristic:AE_WR, value:toHex(pkt)});
+    return done;
+  };
+  const p = MK.lock.then(run, run); MK.lock = p.catch(() => {}); return p;
+}
+async function aeRead(addr, size, typ = 4){
+  const out = [];
+  for(let off = 0; off < size; off += 400){
+    const n = Math.min(400, size - off);
+    const r = await aeXfer(aeFrame(0x23, [typ, ...leBytes(addr + off, 4), ...leBytes(n, 3)]), 15);
+    if(r[2] !== 0x23) throw {pt:"A MK300 recusou a leitura."};
+    out.push(...r.slice(14, 14 + n));
+  }
+  return out;
+}
+async function aeWrite(addr, data){
+  const r = await aeXfer(aeFrame(0x22, [4, ...leBytes(addr, 4), ...leBytes(data.length, 3), ...data]), 8);
+  if(!(r[2] === 0 && r[6] === 0)){ Diag.add("in", `recusou escrita em ${addr.toString(16)}: ${hexs(r.slice(0, 12))}`); throw {pt:"A MK300 recusou a mudança. Copie o diagnóstico e me mande."}; }
+}
+async function connectMK(){
+  if(!BLE || !IS_APP) throw {pt:"A conexão com a pedaleira funciona no app Timbre Certo instalado no Android."};
   try{ await BLE.initialize({androidNeverForLocation:true}); }
   catch(e){ throw {pt:"Libere o Bluetooth (dispositivos próximos) para o Timbre Certo e ligue o Bluetooth do celular."}; }
   let dev;
-  try{ dev = await BLE.requestDevice({}); }
-  catch(e){ throw {pt:"Nenhum aparelho escolhido. Ligue o Bluetooth da MK300 (segure GLOB até a luz piscar) e escolha ela na lista. Se aparecer duas vezes, tente a outra."}; }
-  const id = dev.deviceId, name = dev.name || "MK300";
-  Diag.add("in", `--- Bluetooth: ${name} (${id}) ---`);
-  let svcs = [];
+  try{ dev = await BLE.requestDevice({optionalServices:[AE_SVC]}); }
+  catch(e){ throw {pt:"Nenhum aparelho escolhido. Segure GLOB na MK300 até a luz piscar e escolha MK300_BLE na lista."}; }
+  const id = dev.deviceId;
+  try{ await TankMidi.disconnect(); }catch(_){}
+  try{ await BLE.connect({deviceId:id, timeout:15000}); }
+  catch(e){ throw {pt:"A MK300 não aceitou a conexão. Feche o app M-EFCS por completo, desligue e ligue o Bluetooth da MK300 (GLOB) e tente de novo."}; }
   try{
-    await BLE.connect({deviceId:id, timeout:15000});
-    const r = await BLE.getServices({deviceId:id});
-    svcs = (r && r.services) || [];
-    svcs.forEach(sv => {
-      Diag.add("in", `serviço ${sv.uuid}`);
-      (sv.characteristics || []).forEach(c => { const p = c.properties || {}; Diag.add("in", `  carac ${c.uuid} [${Object.keys(p).filter(k => p[k]).join(",")}]`); });
-    });
+    const sv = await BLE.getServices({deviceId:id});
+    if(!((sv && sv.services) || []).some(x => str(x.uuid).toLowerCase() === AE_SVC)){
+      await BLE.disconnect({deviceId:id});
+      throw {pt:`"${dev.name || "Esse aparelho"}" não é a MK300. Escolha MK300_BLE na lista.`};
+    }
+    MK.sub = Cap.addListener("BluetoothLe", `notification|${id}|${AE_SVC}|${AE_NT}`, ev => { MK.rx.push(...fromHex(ev)); if(MK.wait) MK.wait(); });
+    await BLE.startNotifications({deviceId:id, service:AE_SVC, characteristic:AE_NT});
+    MK.id = id; MK.name = dev.name || "MK300";
+    const r = await aeXfer(aeFrame(0x11, []), 7);
+    const model = String.fromCharCode(...r.slice(6, 6 + (r[3] | (r[4] << 8)))).split("\0")[0];
+    Diag.add("in", `conectada: ${MK.name} · ${model || "?"}`);
+    Tank.kind = "ble"; Tank.name = MK.name; Tank.mode = "mk-ae40"; setConn();
   }catch(e){
+    MK.id = null; try{ if(MK.sub) MK.sub.remove(); }catch(_){}
     try{ await BLE.disconnect({deviceId:id}); }catch(_){}
-    throw {pt:"A MK300 não aceitou a conexão. Feche o app M-EFCS (ele prende o Bluetooth da pedaleira), desligue e ligue o Bluetooth da MK300 e tente de novo."};
+    throw e && e.pt ? e : {pt:"A MK300 conectou mas não respondeu. Feche o M-EFCS, desligue e ligue o Bluetooth da MK300 e tente de novo."};
   }
-  // 1) Bluetooth MIDI padrão
-  if(svcs.some(sv => str(sv.uuid).toLowerCase() === BLE_MIDI_SVC)){
-    try{ await BLE.disconnect({deviceId:id}); }catch(_){}
-    await sleep(400);
-    try{
-      const r = await TankMidi.connectBluetooth({address:id, name});
-      Object.assign(Tank, {kind:"ble", name:r.name || name, mode:"ble"}); setConn();
-      Diag.add("in", "Bluetooth MIDI aberto: dá para mandar e receber.");
-      return;
-    }catch(e){
-      Diag.add("in", `MIDI do Android falhou (${errText(e, "")}); vou ouvir direto.`);
-      await BLE.connect({deviceId:id, timeout:15000});
-    }
-  }
-  // 2) Escuta direta (GATT)
-  GATT.deviceId = id; GATT.subs = []; GATT.writes = [];
-  for(const sv of svcs){
-    if(/^0000180[01]-/.test(str(sv.uuid))) continue; // serviços genéricos do Bluetooth
-    for(const c of (sv.characteristics || [])){
-      const p = c.properties || {};
-      if(p.write || p.writeWithoutResponse) GATT.writes.push({service:sv.uuid, characteristic:c.uuid, noResp: !p.write});
-      if(!(p.notify || p.indicate)) continue;
-      try{
-        const key = `notification|${id}|${sv.uuid}|${c.uuid}`;
-        const h = Cap.addListener("BluetoothLe", key, ev => {
-          const v = ev && (ev.value !== undefined ? ev.value : ev);
-          Diag.lastIn = Date.now(); Diag.add("in", `[${str(c.uuid).slice(4,8)}] ${bleHex(v)}`); renderDiag();
-        });
-        GATT.subs.push(h);
-        await BLE.startNotifications({deviceId:id, service:sv.uuid, characteristic:c.uuid});
-        Diag.add("in", `ouvindo ${c.uuid}`);
-      }catch(e){ Diag.add("in", `não deu para ouvir ${c.uuid}: ${errText(e, "")}`); }
-    }
-  }
-  Object.assign(Tank, {kind:"ble", name, mode:"ble-gatt"}); setConn();
 }
+// Monta a parte no preset em edição: liga/desliga, troca o modelo e acerta os botões de cada módulo
+async function mkApply(p){
+  const buf = await aeRead(MK_BUF, 448);
+  let changes = 0;
+  for(const B of MK_BLOCKS){
+    const m = p.mk[B.k], b = B.id;
+    if(m.ligado){
+      if(buf[54 + b] !== m.idx){ await aeWrite(MK_BUF + 54 + b, [m.idx]); await sleep(80); changes++; }
+      const kn = B.m[m.idx][1];
+      if(Object.keys(m.params).length){
+        const cur = await aeRead(MK_BUF + 66 + 24*b, 24);
+        const vals = Array.from({length:12}, (_, i) => { const v = cur[2*i] | (cur[2*i+1] << 8); return v > 32767 ? v - 65536 : v; });
+        kn.forEach((k, i) => { if(m.params[k] !== undefined) vals[i] = Math.round(m.params[k] * mkUnit(B.k, k)[3]); });
+        const out = []; vals.forEach(v => { const u = v < 0 ? v + 65536 : v; out.push(u & 255, (u >> 8) & 255); });
+        if(out.some((x, i) => x !== cur[i])){ await aeWrite(MK_BUF + 66 + 24*b, out); changes++; }
+      }
+    }
+    const en = m.ligado ? 1 : 0;
+    if(buf[43 + b] !== en){ await aeWrite(MK_BUF + 43 + b, [en]); changes++; }
+  }
+  // confere lendo de volta
+  const got = await aeRead(MK_BUF, 448);
+  const bad = MK_BLOCKS.filter(B => { const m = p.mk[B.k]; return got[43 + B.id] !== (m.ligado ? 1 : 0) || (m.ligado && got[54 + B.id] !== m.idx); }).map(B => B.n);
+  Diag.add("in", `montado: ${changes} mudança(s)${bad.length ? `, diferente em ${bad.join(", ")}` : ", conferido"}`);
+  return {bad, changes};
+}
+async function mkGoPreset(n){ await aeWrite(MK_SWITCH + (n - 1), [1]); await sleep(900); }
+
 async function disconnectTank(){
-  try{ if(Tank.mode === "ble-gatt" && GATT.deviceId){ GATT.subs.forEach(h => { try{ h.remove(); }catch(_){} }); await BLE.disconnect({deviceId:GATT.deviceId}); GATT.deviceId = null; } }catch(e){}
+  if(MK.id){ const id = MK.id; MK.id = null; try{ if(MK.sub) MK.sub.remove(); }catch(_){} try{ await BLE.disconnect({deviceId:id}); }catch(_){} }
   try{ if(TankMidi) await TankMidi.disconnect(); }catch(e){}
   Tank.kind = null; Tank.mode = ""; setConn();
 }
@@ -890,32 +913,31 @@ const EXAMPLE = normResult({
 const EXAMPLE_MK = normResult({
   pedal:"mk300", reconhecida:true, musica:"Come As You Are", artista:"Nirvana", ano:1991, confianca:"alta",
   afinacao:"Um tom abaixo (D G C F A D)", afinacao_padrao:false, bpm:120,
-  equipamento_original:"Guitarra com humbucker na ponte, chorus Electro-Harmonix Small Clone e distorção Boss DS-1 num amp valvulado limpo.",
+  equipamento_original:"Guitarra com humbucker na ponte, chorus Electro-Harmonix Small Clone e distorção Boss DS-1 num pré Mesa Boogie limpo.",
   partes:[
     {nome:"Riff com chorus", quando:"Intro e versos", descricao:"Limpo e encorpado, com chorus fundo que deixa o riff com som de debaixo d'água.",
      captador:1, volume_guitarra:10, tone_guitarra:7,
-     gate:{ligado:false}, ds:{ligado:false},
-     amp:{ligado:true, modelo:"CL-FenDvCom", motivo:"valvulado limpo com médio cheio", params:{gain:30, level:62, bass:55, middle:60, treble:50, pres:45, bright:30}},
-     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
-     mod:{ligado:true, modelo:"Chorus", motivo:"Small Clone com o Depth no máximo", params:{speed:30, depth:85, mix:60}},
-     rev:{ligado:true, modelo:"Room", params:{decay:30, tone:45, mix:14}},
+     amp:{ligado:true, modelo:"41MES_CH1", motivo:"canal limpo do Mesa", params:{Gain:30, Level:62, Bass:55, Middle:60, Treble:50, Pres:45}},
+     cab:{ligado:true, modelo:"11MESA_412_57", params:{Level:70}},
+     mod:{ligado:true, modelo:"Chorus", motivo:"Small Clone com o Depth no máximo", params:{Speed:1.5, Depth:85, Mix:60}},
+     rev:{ligado:true, modelo:"Room", params:{Decay:30, Mix:14}},
      dicas:["Palhetada firme e perto da ponte, para o chorus marcar cada nota."]},
     {nome:"Refrão distorcido", quando:"Refrão e pontes", descricao:"Distorção crua do DS-1 empurrando o amp limpo, sem chorus.",
      captador:1, volume_guitarra:10, tone_guitarra:10,
-     gate:{ligado:true, modelo:"Noise Gate", params:{thd_db:-55}},
-     ds:{ligado:true, modelo:"DS-ONEE", motivo:"o Boss DS-1 do Kurt", params:{gain:70, level:55, tone:50}},
-     amp:{ligado:true, modelo:"CL-FenDvCom", params:{gain:35, level:52, bass:58, middle:58, treble:52, pres:50, bright:30}},
-     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
-     rev:{ligado:true, modelo:"Room", params:{decay:30, tone:45, mix:12}},
-     dicas:["O level do amp fica mais baixo que na parte limpa para as duas soarem no mesmo volume."]},
+     gate:{ligado:true, modelo:"Soft Gate", params:{Thd:-55}},
+     ds:{ligado:true, modelo:"3DS1", motivo:"o Boss DS-1 do Kurt", params:{Gain:70, Level:55, Treble:50}},
+     amp:{ligado:true, modelo:"41MES_CH1", params:{Gain:35, Level:52, Bass:58, Middle:58, Treble:52, Pres:50}},
+     cab:{ligado:true, modelo:"11MESA_412_57", params:{Level:70}},
+     rev:{ligado:true, modelo:"Room", params:{Decay:30, Mix:12}},
+     dicas:["O Level do amp fica mais baixo que na parte limpa para as duas soarem no mesmo volume."]},
     {nome:"Solo", quando:"Solo, que segue a melodia do riff", descricao:"A distorção do refrão com o chorus de volta, mais discreto.",
      captador:1, volume_guitarra:10, tone_guitarra:9,
-     gate:{ligado:true, modelo:"Noise Gate", params:{thd_db:-55}},
-     ds:{ligado:true, modelo:"DS-ONEE", params:{gain:70, level:58, tone:55}},
-     amp:{ligado:true, modelo:"CL-FenDvCom", params:{gain:35, level:54, bass:55, middle:62, treble:55, pres:50, bright:30}},
-     cab:{ligado:true, modelo:"Mar960BV30", params:{level:70, low_cut_hz:80, high_cut_hz:7500}},
-     mod:{ligado:true, modelo:"Chorus", params:{speed:30, depth:70, mix:40}},
-     rev:{ligado:true, modelo:"Room", params:{decay:35, tone:45, mix:16}},
+     gate:{ligado:true, modelo:"Soft Gate", params:{Thd:-55}},
+     ds:{ligado:true, modelo:"3DS1", params:{Gain:70, Level:58, Treble:55}},
+     amp:{ligado:true, modelo:"41MES_CH1", params:{Gain:35, Level:54, Bass:55, Middle:62, Treble:55, Pres:50}},
+     cab:{ligado:true, modelo:"11MESA_412_57", params:{Level:70}},
+     mod:{ligado:true, modelo:"Chorus", params:{Speed:1.5, Depth:70, Mix:40}},
+     rev:{ligado:true, modelo:"Room", params:{Decay:35, Mix:16}},
      dicas:["Toque o solo como o riff, só que com mais ataque."]}
   ],
   dicas_gerais:["Afine um tom abaixo antes de tudo: as cordas soltas devem marcar D G C F A D no afinador da MK300."]
@@ -1032,78 +1054,63 @@ function sendHTML(){
   </div>`;
 }
 
-/* ========= MK300: painel, montagem e captura ========= */
-function mkParamRow(k, v, model){
-  const rg = MK_RANGE[k] || [0,100,50,""];
-  let label = MK_PNAME[k] || k;
-  if(/^b\d_db$/.test(k) && model !== "Guitar EQ") label = "Banda " + k[1];
-  const w = Math.round((v - rg[0]) * 100 / (rg[1] - rg[0]));
-  const shown = k === "high_cut_hz" ? `${(v/1000).toFixed(1)} kHz` : (k === "b1_db" || /^b\d_db$/.test(k)) && v > 0 ? `+${v} dB` : `${v}${rg[3]}`;
-  return `<div class="bar"><b>${esc(label)}</b><i style="--w:${w}%"></i><span>${esc(shown)}</span></div>`;
-}
-function mkHint(M, model){
-  if(M.k === "amp") return MK_AMP_HINT[model] ? `≈ ${MK_AMP_HINT[model]}` : "";
-  if(M.k === "ds") return MK_DS_HINT[model] ? `≈ ${MK_DS_HINT[model]}` : "";
-  return "";
+/* ========= MK300: painel, montagem e envio ========= */
+const mkNum = (B, idx) => { const n = B.names[idx]; return /^\d/.test(n) ? n : `${idx + 1}. ${n}`; };
+function mkParamRow(B, kn, v){
+  const [lo, hi, suf] = mkUnit(B.k, kn);
+  const w = Math.round((v - lo) * 100 / (hi - lo));
+  return `<div class="bar"><b>${esc(kn)}</b><i style="--w:${w}%"></i><span>${esc((B.k === "eq" && v > 0 ? "+" : "") + v + suf)}</span></div>`;
 }
 function mkPanelHTML(p){
-  const on = MK_MODULES.filter(M => p.mk[M.k].ligado);
-  const off = MK_MODULES.filter(M => !p.mk[M.k].ligado);
+  const on = MK_BLOCKS.filter(B => p.mk[B.k].ligado), off = MK_BLOCKS.filter(B => !p.mk[B.k].ligado);
   const preset = Math.min(160, state.cfg.mkPreset + state.part);
   return `<div class="mk">
     <div class="mk-head"><div><div class="brand">M-VAVE</div><div class="model">MK300</div></div><div class="lcd" title="Preset sugerido para gravar">P${preset}</div></div>
-    <div class="mk-chain" aria-label="Cadeia de efeitos">${MK_MODULES.map(M => `<span class="${p.mk[M.k].ligado ? "on" : ""}">${M.n}</span>`).join("")}</div>
-    <div class="mk-mods">${on.map(M => {
-      const m = p.mk[M.k], h = mkHint(M, m.modelo);
-      const rows = M.params.filter(k => m.params[k] !== undefined).map(k => mkParamRow(k, m.params[k], m.modelo)).join("");
-      return `<div class="mk-mod"><h4><i class="led lit"></i>${M.n}</h4><div class="mdl">${esc(m.modelo)}</div>
-        ${h ? `<div class="why">${esc(h)}</div>` : ""}${m.pedido ? `<div class="warn">A IA pediu "${esc(m.pedido)}", que não existe na MK300; troquei pelo mais próximo da lista.</div>` : ""}
-        ${m.motivo ? `<div class="why">${esc(m.motivo)}</div>` : ""}${rows}</div>`;
+    <div class="mk-chain" aria-label="Cadeia de efeitos">${MK_BLOCKS.map(B => `<span class="${p.mk[B.k].ligado ? "on" : ""}">${B.n}</span>`).join("")}</div>
+    <div class="mk-mods">${on.map(B => {
+      const m = p.mk[B.k], h = mkHintOf(B.k, m.modelo);
+      const rows = B.m[m.idx][1].filter(kn => m.params[kn] !== undefined).map(kn => mkParamRow(B, kn, m.params[kn])).join("");
+      return `<div class="mk-mod"><h4><i class="led lit"></i>${B.n} <span class="muted" style="font-size:14px;font-family:var(--f-mono)">nº ${m.idx + 1} de ${B.names.length}</span></h4><div class="mdl">${esc(mkNum(B, m.idx))}</div>
+        ${h ? `<div class="why">≈ ${esc(h)}</div>` : ""}${m.pedido ? `<div class="warn">A IA pediu "${esc(m.pedido)}", que não existe na MK300; ficou o nº ${m.idx + 1}. Gere de novo se não soar bem.</div>` : ""}
+        ${m.motivo ? `<div class="why">${esc(m.motivo)}</div>` : ""}${rows || `<div class="why">Botões no padrão do modelo.</div>`}</div>`;
     }).join("")}</div>
-    ${off.length ? `<p class="pedal-note">Desligados: ${off.map(M => M.n).join(", ")}.</p>` : ""}
+    ${off.length ? `<p class="pedal-note">Desligados: ${off.map(B => B.n).join(", ")}. Botões que não aparecem ficam no padrão do modelo.</p>` : ""}
   </div>`;
 }
 function mkManualHTML(p){
   const preset = Math.min(160, state.cfg.mkPreset + state.part);
-  return `<div class="card"><h3>Montar na MK300</h3>
+  return `<div class="card"><h3>Montar à mão na MK300</h3>
     <ol>
-      <li>Vá para um preset vazio (do 81 ao 160 vêm sem efeito). Sugestão: <b>P${preset}</b>${state.result.partes.length > 1 ? ` (as outras partes nos seguintes)` : ""}.</li>
-      <li>Para cada módulo aceso no painel: toque no módulo na tela, ligue, escolha o modelo pelo nome e gire os botões até os valores.</li>
-      <li>Desligue os módulos que aparecem em "Desligados".</li>
-      <li>Salve o preset (botão SAVE). Pelo app M-EFCS dá para fazer o mesmo no celular, com os mesmos nomes.</li>
+      <li>Vá para o preset <b>P${preset}</b> (do 81 ao 160 vêm vazios).</li>
+      <li>Em cada módulo aceso no painel: ligue, gire o seletor até o <b>nº</b> do modelo (ele aparece na frente do nome na tela) e acerte os botões.</li>
+      <li>Desligue os módulos de "Desligados" e aperte SAVE.</li>
     </ol>
-    <p class="muted" style="font-size:14px;margin-top:8px">Os valores são o ponto de partida. Toque um trecho da música junto e ajuste o GAIN do AMP e o LEVEL no ouvido.</p>
+    <p class="muted" style="font-size:14px;margin-top:8px">Mais fácil: conecte pelo Bluetooth abaixo e toque em "Testar", que o app monta tudo sozinho.</p>
   </div>`;
 }
-const MK_ID_REQ = [0xF0,0x7E,0x7F,0x06,0x01,0xF7];
 function mkSendHTML(){
-  const conn = Tank.kind, note = state.sendNote && state.sendNote.r === state.result ? state.sendNote : null;
+  const conn = MK.id, note = state.sendNote && state.sendNote.r === state.result ? state.sendNote : null;
+  const p = state.result.partes[state.part], preset = Math.min(160, state.cfg.mkPreset + state.part);
   return `<div class="send" id="sendBox">
-    <h3><i class="dot${conn ? " on" : ""}"></i>Mandar para a MK300 (em construção)</h3>
-    <p class="send-msg">Ainda não dá para mandar o timbre sozinho: a M-VAVE não publicou o "idioma" MIDI da MK300. Por enquanto monte pelo painel acima. Para liberar o envio automático, faça uma captura e me mande:</p>
-    <ol class="steps">
-      <li class="${conn ? "done" : ""}"><b>Conecte pelo Bluetooth:</b> feche o app M-EFCS (ele prende a pedaleira), ligue o Bluetooth da MK300 segurando GLOB até a luz piscar e toque no botão abaixo. Não precisa parear nas configurações do Android.</li>
-      <li><b>Toque em "Perguntar identidade"</b> e depois em "Ir para o preset".</li>
-      <li><b>Mexa uma coisa por vez</b> na MK300 (gire o GAIN do AMP, troque o amp, ligue e desligue um módulo, salve um preset). Depois de cada uma, escreva o que fez e toque em Marcar.</li>
-      <li><b>Toque em "Copiar captura"</b> e cole na conversa comigo.</li>
-    </ol>
+    <h3><i class="dot${conn ? " on" : ""}"></i>Mandar para a MK300 pelo Bluetooth</h3>
+    ${conn ? "" : `<ol class="steps">
+      <li><b>Feche o app M-EFCS</b> por completo (ele prende o Bluetooth da pedaleira).</li>
+      <li><b>Ligue o Bluetooth da MK300:</b> segure GLOB até a luz piscar.</li>
+      <li><b>Toque em Conectar</b> e escolha <b>MK300_BLE</b> na lista.</li>
+    </ol>`}
     <div class="send-row" ${conn ? 'style="display:none"' : ""}>
-      <button class="btn primary" type="button" data-act="ble">Conectar pelo Bluetooth</button>
-      <button class="btn" type="button" data-act="usb">Pelo cabo USB</button>
+      <button class="btn primary" type="button" data-act="mkconn">Conectar pelo Bluetooth</button>
     </div>
     <div class="send-row" ${conn ? "" : 'style="display:none"'}>
-      <button class="btn" type="button" data-act="mkid">Perguntar identidade</button>
-      <button class="btn" type="button" data-act="mkpc">Ir para o preset ${Math.min(160, state.cfg.mkPreset + state.part)}</button>
+      <button class="btn primary" type="button" data-act="mktry">Testar "${esc(p.nome)}"</button>
+      <button class="btn" type="button" data-act="mksave">Pôr no preset ${preset}</button>
       <button class="btn" type="button" data-act="disc">Desconectar</button>
     </div>
-    <div class="send-row" ${conn ? "" : 'style="display:none"'}>
-      <input id="mkMark" type="text" placeholder="O que você mexeu? Ex.: GAIN do amp de 50 para 80" style="flex:1;min-width:200px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 12px">
-      <button class="btn" type="button" data-act="mkmark">Marcar</button>
-    </div>
-    <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada${Tank.kind === "ble" ? " pelo Bluetooth" : " pelo cabo"}${Tank.mode === "ble-gatt" ? " (só escuta)" : ""}: ${esc(Tank.name)}. ${Diag.heard() ? "A MK300 está mandando mensagens." : "Nenhuma mensagem da MK300 ainda."}` : "Ainda não conectada.")}</p>
-    ${conn ? `<details class="diag" id="diagBox" open><summary>Captura (${Diag.lines.length} linhas)</summary>
+    ${conn ? `<p class="send-msg">"Testar" muda o som na hora, no preset em que a pedaleira está. "Pôr no preset" vai para o P${preset}, monta o timbre e depois é só apertar <b>SAVE</b> na MK300 (ela pisca) para gravar.</p>` : ""}
+    <p class="send-msg${note && note.kind ? " " + note.kind : ""}" id="sendMsg">${note ? esc(note.text) : (conn ? `Conectada: ${esc(MK.name)}.` : "Ainda não conectada.")}</p>
+    ${conn ? `<details class="diag" id="diagBox"><summary>Diagnóstico</summary>
       <pre id="diagLog">${esc(Diag.lines.slice(-40).join("\n") || "Nada ainda.")}</pre>
-      <button class="btn" type="button" data-act="copylog">Copiar captura</button></details>` : ""}
+      <button class="btn" type="button" data-act="copylog">Copiar diagnóstico</button></details>` : ""}
   </div>`;
 }
 function renderMK(r, p, el, conf){
@@ -1306,7 +1313,7 @@ async function generate(regen, meta){
   const q = $("#q").value.trim();
   if(!q){ $("#q").focus(); return; }
   meta = meta || {};
-  const ck = cacheKey(meta.titulo || q, meta.artista || "", state.parte) + (isMK() ? "|mk300" : "");
+  const ck = cacheKey(meta.titulo || q, meta.artista || "", state.parte) + (isMK() ? "|mk300v73" : "");
   if(!regen){
     const hit = lsGet(LS_CACHE, {})[ck];
     if(hit){ showTone(normResult({...hit, capa: meta.capa || hit.capa}), q); return; }
@@ -1528,47 +1535,49 @@ FORMATO:
 }
 function buildPromptMK(q, parte, mode, guitar, search){
   const parteTxt = {toda:"a música toda: crie de 1 a 3 partes com timbres realmente diferentes (ex.: parte limpa, base, solo), na ordem em que aparecem", base:"só a base/riff principal: 1 parte", solo:"só o solo: 1 parte", limpa:"só a parte limpa: 1 parte"}[parte];
-  const amps = MK_AMPS.filter((x, i) => !/^Bas/.test(x) && MK_AMPS.indexOf(x) === i).map(x => MK_AMP_HINT[x] ? `${x} (${MK_AMP_HINT[x]})` : x).join(", ");
-  const ds = MK_DS.filter(x => !/^B(OD|FZ|BT)/.test(x)).map(x => MK_DS_HINT[x] ? `${x} (${MK_DS_HINT[x]})` : x).join(", ");
-  const cabs = MK_CABS.filter(x => !/^Bass/.test(x)).join(", ");
-  return `Você é um técnico de timbres de guitarra. O usuário quer tocar uma música e precisa do timbre pronto para a pedaleira M-VAVE MK300 (MK-300) e para a guitarra dele. ${search ? "Primeiro pesquise no Google o equipamento e as configurações de amp e pedais usados na gravação dessa música (tutoriais, entrevistas, Guitar World, Premier Guitar, Equipboard, Ground Guitar, fóruns) e baseie os valores no que encontrar. " : ""}Responda APENAS com um objeto JSON válido no formato do final, sem texto antes ou depois e sem markdown.
+  const kn = (B, i) => B.m[i][1].filter(k => !MK_SKIP.has(k)).join("/");
+  const withKnobs = B => B.m.map((x, i) => `${x[0]} [${kn(B, i)}]`).join("; ");
+  const withHint = (B, max) => B.m.slice(0, max).map(x => { const h = mkHintOf(B.k, x[0]); return h ? `${x[0]} (${h})` : x[0]; }).join(", ");
+  return `Você é um técnico de timbres de guitarra. O usuário quer tocar uma música e precisa do timbre pronto para a pedaleira M-VAVE MK300 (MK-300, firmware V73) e para a guitarra dele. ${search ? "Primeiro pesquise no Google o equipamento e as configurações de amp e pedais usados na gravação dessa música (tutoriais, entrevistas, Guitar World, Premier Guitar, Equipboard, Ground Guitar, fóruns) e baseie os valores no que encontrar. " : ""}Responda APENAS com um objeto JSON válido no formato do final, sem texto antes ou depois e sem markdown.
 
 MÚSICA PEDIDA: "${q}"
 O QUE ELE QUER: ${parteTxt}
 ONDE ELE OUVE: ${mode === "amp" ? "MK300 ligada na entrada de um mini amplificador de guitarra: deixe o CAB desligado e o grave mais contido" : "fone de ouvido, celular ou PC direto da MK300: CAB ligado"}
 GUITARRA DELE: ${guitar}
 
-A MK300 (use SÓ estes nomes de modelo, exatamente como escritos; a tela da pedaleira mostra esses nomes):
-Cadeia: WAH > FX > GATE > DS > AMP > CAB > EQ > MOD > DLY > REV. Cada módulo liga/desliga e tem 1 modelo.
-- WAH: ${MK_WAH.join(", ")}. params: posicao 0-100 (0 calcanhar/grave, 100 ponta/agudo; use para wah fixo).
-- FX (boost/compressor/oitavador): ${MK_FX.join(", ")}. params: sustain, level, gain, mix (0-100).
-- GATE: ${MK_GATE.join(", ")}. params: thd_db de -80 a -30 (mais perto de -30 corta mais). Use com ganho alto; no limpo deixe desligado ou bem baixo.
-- DS (pedais de overdrive/distorção/fuzz/boost; nome entre parênteses = pedal real aproximado): ${ds}. params: gain, level, tone (0-100).
-- AMP (prefixo CL limpo, OD crunch, DS alto ganho, AC violão; entre parênteses o amp real aproximado): ${amps}. params: gain, level, bass, middle, treble, pres, bright (0-100; 50 = neutro em bass/middle/treble).
-- CAB: ${cabs}. params: level 0-100, low_cut_hz 20-300, high_cut_hz 5000-18000.
-- EQ: Guitar EQ (bandas 100, 200, 400, 800 Hz e 6 kHz). params: b1_db..b5_db de -12 a 12.
-- MOD: ${MK_MOD.join(", ")}. params: speed, depth, mix (0-100).
-- DLY: ${MK_DLY.join(", ")}. params: time_ms 100-2000 (calcule pelo BPM quando a música tiver delay ritmado), fb, mix (0-100).
-- REV: ${MK_REV.join(", ")}. params: decay, tone, mix (0-100).
+A MK300. Use SÓ estes nomes de modelo, copiados exatamente (com o número na frente quando tiver). Entre parênteses, o equipamento real aproximado. Entre colchetes, os botões do modelo: em "params" use exatamente esses nomes de botão.
+Cadeia: WAH > FX > GATE > DS > AMP > CAB > EQ > MOD > DLY > REV.
+- WAH: ${withKnobs(MKB.wah)}. Value = posição do pedal (0 grave, 100 agudo).
+- FX (boost, compressor, oitavador, pitch): ${withKnobs(MKB.fx)}.
+- GATE: ${withKnobs(MKB.gate)}. Thd em dB de -80 a 0 (perto de 0 corta mais; use -60 a -45 com ganho alto). No limpo deixe desligado.
+- DS (pedais de drive/distorção/fuzz/boost) [Gain/Level/Bass/Middle/Treble/Reso/Pres/Bright]: ${withHint(MKB.ds, 40)}.
+- AMP [Gain/Level/Bass/Middle/Treble/Reso/Pres/Bright] (sufixo _CL limpo, _OD crunch, _DS distorção, _HV/_HDS alto ganho, _TDS/_MT metal): ${withHint(MKB.amp, 100)}.
+- CAB [Level]: ${withHint(MKB.cab, 80)}.
+- EQ: ${withKnobs(MKB.eq)}. Valores em dB de -12 a 12.
+- MOD: ${withKnobs(MKB.mod)}.
+- DLY: ${withKnobs(MKB.dly)}. Time em ms (calcule pelo BPM quando o delay for ritmado).
+- REV: ${withKnobs(MKB.rev)}.
+- Speed em Hz (0.1 a 10). Os outros botões de 0 a 100 (Bass/Middle/Treble 50 = neutro).
 - GUITARRA: captador 1 = ponte (humbucker), 2 = ponte + meio, 3 = meio, 4 = meio + braço, 5 = braço. volume_guitarra e tone_guitarra de 0 a 10.
 
 REGRAS:
-- Reproduza a cadeia da gravação: se o guitarrista usava um pedal de drive/fuzz/wah/chorus/delay, ligue o módulo com o modelo mais parecido. Escolha o AMP pelo amp real usado (ou o mais parecido) e o CAB pelo gabinete usado.
-- Converta configurações citadas em 0-10 para 0-100. Seja específico: nada de deixar tudo em 50.
-- Compense o volume: com mais ganho, o level do AMP fica mais baixo para as partes soarem no mesmo nível.
+- Reproduza a cadeia da gravação: se o guitarrista usava pedal de drive, fuzz, wah, chorus, delay, ligue o módulo com o modelo mais parecido. Escolha o AMP pelo amp real usado (ou o mais parecido) e o CAB pelo gabinete.
+- Converta configurações citadas em 0-10 para 0-100. Seja específico, nada de deixar tudo em 50.
+- Compense o volume: com mais ganho, o Level do AMP fica mais baixo para as partes soarem no mesmo nível.
 - Em cada módulo ligado, "motivo" diz em poucas palavras o que ele imita (ex.: "Small Clone do Kurt").
-- Módulos que a música não usa: "ligado": false (pode omitir params).
+- Módulos que a música não usa: "ligado": false.
 - Afinação: diga a afinação real da gravação. afinacao_padrao = true só se for E A D G B E sem capotraste.
 - Se não reconhecer a música, responda {"reconhecida": false, "observacao": "...", "sugestoes": ["Música — Artista"], "partes": []}. Se houver várias músicas com esse nome, use a mais famosa e avise em "observacao".
-- Valores inteiros. Textos curtos em português do Brasil, sem markdown. "confianca": "alta" só se você conhece bem o timbre dessa gravação.
+- Textos curtos em português do Brasil, sem markdown. "confianca": "alta" só se você conhece bem o timbre dessa gravação.
 
 FORMATO:
 {"reconhecida": true, "musica": "nome oficial", "artista": "", "ano": 1991, "confianca": "alta|media|baixa", "afinacao": "", "afinacao_padrao": true, "capotraste": "", "bpm": 120, "equipamento_original": "1 frase com guitarra, pedais e amp da gravação", "observacao": "", "partes": [{"nome": "Base", "quando": "Intro e refrão", "descricao": "1 frase sobre o caráter do timbre", "captador": 1, "volume_guitarra": 10, "tone_guitarra": 10,
- "wah": {"ligado": false}, "fx": {"ligado": false}, "gate": {"ligado": true, "modelo": "Noise Gate", "params": {"thd_db": -50}},
- "ds": {"ligado": true, "modelo": "OD-TSTenn", "motivo": "", "params": {"gain": 20, "level": 70, "tone": 55}},
- "amp": {"ligado": true, "modelo": "OD-MarJ900", "motivo": "", "params": {"gain": 60, "level": 55, "bass": 55, "middle": 65, "treble": 60, "pres": 55, "bright": 40}},
- "cab": {"ligado": true, "modelo": "Mar960BV30", "params": {"level": 70, "low_cut_hz": 80, "high_cut_hz": 8000}},
- "eq": {"ligado": false}, "mod": {"ligado": false}, "dly": {"ligado": false}, "rev": {"ligado": true, "modelo": "Room", "params": {"decay": 30, "tone": 50, "mix": 15}},
+ "wah": {"ligado": false}, "fx": {"ligado": false}, "gate": {"ligado": true, "modelo": "Soft Gate", "params": {"Thd": -55}},
+ "ds": {"ligado": true, "modelo": "2TS8", "motivo": "", "params": {"Gain": 20, "Level": 70, "Treble": 55}},
+ "amp": {"ligado": true, "modelo": "23J800_OD", "motivo": "", "params": {"Gain": 60, "Level": 55, "Bass": 55, "Middle": 65, "Treble": 60, "Pres": 55}},
+ "cab": {"ligado": true, "modelo": "10MAR1960_412", "params": {"Level": 70}},
+ "eq": {"ligado": false}, "mod": {"ligado": false}, "dly": {"ligado": false},
+ "rev": {"ligado": true, "modelo": "Room", "params": {"Decay": 30, "Mix": 15}},
  "dicas": ["1 ou 2 dicas de como tocar"]}], "limitacoes": [], "dicas_gerais": []}`;
 }
 /* ========= Copiar ========= */
@@ -1578,10 +1587,10 @@ function toneText(){
   if(r.pedal === "mk300"){
     r.partes.forEach((p,i) => {
       lines.push("", `[${i+1}] ${p.nome}${p.quando ? ` (${p.quando})` : ""}`, `Guitarra: ${PICK[p.captador]} · vol ${p.volume_guitarra} · tone ${p.tone_guitarra}`);
-      MK_MODULES.forEach(M => {
-        const m = p.mk[M.k]; if(!m.ligado) return;
-        const ps = M.params.filter(k => m.params[k] !== undefined).map(k => `${MK_PNAME[k] || k} ${m.params[k]}${(MK_RANGE[k] || [0,0,0,""])[3]}`).join(", ");
-        lines.push(`${M.n}: ${m.modelo}${ps ? ` · ${ps}` : ""}`);
+      MK_BLOCKS.forEach(B => {
+        const m = p.mk[B.k]; if(!m.ligado) return;
+        const ps = Object.entries(m.params).map(([k, v]) => `${k} ${v}${mkUnit(B.k, k)[2]}`).join(", ");
+        lines.push(`${B.n} nº ${m.idx + 1}: ${m.modelo}${ps ? ` · ${ps}` : ""}`);
       });
     });
     return lines.join("\n");
@@ -1651,30 +1660,19 @@ document.addEventListener("click", async ev => {
     else if(act === "copy"){ try{ await navigator.clipboard.writeText(toneText()); t.textContent = "Copiado"; setTimeout(() => t.textContent = "Copiar timbre", 1800); }catch(e){ t.textContent = "Não deu para copiar"; } }
     else if(act === "keep") keepTone();
     else if(act === "usb"){ msg(`Procurando a ${pedalName()} no cabo…`); await connectUSB(); render(); }
-    else if(act === "ble"){ msg(`Escolha a ${pedalName()} na lista do Bluetooth…`); await (isMK() ? connectBLE_MK() : connectBLE()); render(); }
-    else if((act === "mkid" || act === "mkpc") && Tank.mode === "ble-gatt"){
-      msg("Nesta conexão o app só escuta a MK300 (ela não usa o Bluetooth MIDI padrão). Pule para o passo 3: mexa na pedaleira e marque.");
-    }
-    else if(act === "mkid"){
-      Diag.add("out", "--- pergunta de identidade (MIDI padrão) ---");
-      await TankMidi.send({data:MK_ID_REQ});
-      await sleep(900); await Diag.drain(); render();
-      msg(Diag.heard() ? "A MK300 respondeu. Continue com os outros passos." : "Sem resposta ainda. Siga para os próximos passos mesmo assim.", Diag.heard() ? "okay" : "");
-    }
-    else if(act === "mkpc"){
-      const n = Math.min(160, state.cfg.mkPreset + state.part);
-      Diag.add("out", `--- troca de programa para o preset ${n} ---`);
-      await TankMidi.send({data:[0xC0, (n - 1) & 0x7F]});
-      await sleep(700); await Diag.drain(); render();
-      msg(`Mandei a troca para o preset ${n}${n > 128 ? " (acima de 128 a troca simples não alcança)" : ""}. A tela da MK300 mudou? Escreva "mudou para P${n}" ou "não mudou" e toque em Marcar.`);
-    }
-    else if(act === "mkmark"){
-      const i = $("#mkMark"), txt = str(i && i.value);
-      if(!txt){ if(i) i.focus(); return; }
-      await Diag.drain();
-      Diag.add("out", `### ${txt}`);
-      i.value = ""; render();
-      msg("Marcado. Faça a próxima mudança na MK300 e marque de novo.", "okay");
+    else if(act === "ble"){ msg(`Escolha a ${pedalName()} na lista do Bluetooth…`); await (isMK() ? connectMK() : connectBLE()); render(); }
+    else if(act === "mkconn"){ msg("Escolha MK300_BLE na lista do Bluetooth…"); await connectMK(); render(); msg(`Conectada: ${MK.name}. Toque em Testar.`, "okay"); }
+    else if(act === "mktry" || act === "mksave"){
+      const part = state.result.partes[state.part], n = Math.min(160, state.cfg.mkPreset + state.part);
+      document.querySelectorAll('[data-act="mktry"],[data-act="mksave"]').forEach(x => x.disabled = true);
+      try{
+        if(act === "mksave"){ msg(`Indo para o preset ${n}…`); await mkGoPreset(n); }
+        msg(`Montando "${part.nome}" na MK300…`);
+        const r = await mkApply(part);
+        if(r.bad.length) msg(`Montei, mas a MK300 ficou diferente em ${r.bad.join(", ")}. Abra o Diagnóstico, copie e me mande.`, "err");
+        else if(act === "mksave") msg(`Pronto: "${part.nome}" montado no preset ${n} e conferido. Aperte SAVE na MK300 para gravar de vez.`, "okay");
+        else msg(`Pronto: a MK300 está com o timbre de "${part.nome}" (conferido). Toque uma nota. Para guardar, aperte SAVE na pedaleira.`, "okay");
+      }finally{ renderDiag(); document.querySelectorAll('[data-act="mktry"],[data-act="mksave"]').forEach(x => x.disabled = false); }
     }
     else if(act === "disc"){ await disconnectTank(); state.connTest = null; render(); }
     else if(act === "cfg"){ openCfg(); }
@@ -1711,7 +1709,7 @@ document.addEventListener("click", async ev => {
     else if(act === "copylog"){
       const txt = [`Timbre Certo ${($("#appVer") && $("#appVer").textContent) || ""} · ${pedalName()} · ${Tank.name || ""} · conexão ${Tank.mode || Tank.kind}`, ...Diag.lines].join("\n");
       try{ await navigator.clipboard.writeText(txt); t.textContent = "Copiado"; }catch(e){ t.textContent = "Não deu para copiar"; }
-      setTimeout(() => { t.textContent = isMK() ? "Copiar captura" : "Copiar diagnóstico"; }, 1800);
+      setTimeout(() => { t.textContent = "Copiar diagnóstico"; }, 1800);
     }
     else if(act === "saveNo"){ state.pendingSave = null; render(); }
     else if(act === "saveYes"){
