@@ -1406,7 +1406,11 @@ function findInDB(title, artist){
 function openFromDB(m, capa){
   if(isMK()){
     $("#q").value = `${m.musica} — ${m.artista}`;
-    return generate(false, {titulo:m.musica, artista:m.artista, capa: capa || coverOf(m.musica, m.artista) || ""});
+    if(!Array.isArray(m.partes_mk300)) return generate(false, {titulo:m.musica, artista:m.artista, capa: capa || coverOf(m.musica, m.artista) || ""});
+    // timbre pronto da MK300; no mini amp o CAB fica desligado
+    const partes = m.partes_mk300.map(p => state.mode === "amp" ? {...p, cab:{...p.cab, ligado:false}} : p);
+    const r = normResult({...m, partes, pedal:"mk300", origem:"Banco de timbres", capa: capa || coverOf(m.musica, m.artista) || "", limitacoes: [], dicas_gerais: m.dicas_gerais_mk300 || [], observacao: /Tank/.test(m.observacao || "") ? "" : m.observacao});
+    return showTone(r, r.musica);
   }
   const r = normResult({...m, origem:"Banco de timbres", capa: capa || coverOf(m.musica, m.artista) || ""});
   $("#q").value = `${m.musica} — ${m.artista}`;
@@ -1455,7 +1459,7 @@ function renderGenres(){
 }
 function renderSuggestions(){
   const list = DB.musicas.filter(m => genre === "Todas" || m.genero === genre);
-  $("#dbNote").textContent = isMK() ? "Toque para montar na MK300 com a IA" : `${DB.musicas.length} timbres prontos, abrem na hora`;
+  $("#dbNote").textContent = `${DB.musicas.length} timbres prontos, abrem na hora`;
   $("#sgrid").innerHTML = list.map(m => {
     const u = coverOf(m.musica, m.artista);
     return `<button class="scard" type="button" data-id="${esc(m.id)}"><div class="art">${u ? `<img src="${esc(u)}" alt="" loading="lazy">` : `<span class="ph">${esc(initials(m.musica))}</span>`}<span class="tag">${(m.partes || []).length} timbre${(m.partes || []).length > 1 ? "s" : ""}</span></div><b>${esc(m.musica)}</b><small>${esc(m.artista)}</small></button>`;
@@ -1485,7 +1489,7 @@ function renderResults(q, remote, note){
   $("#resHead").classList.toggle("hidden", !q);
   $("#suggestArea").classList.toggle("hidden", !!q);
   $("#resNote").textContent = note || (rows.length ? "" : (q ? "Nada ainda. Toque em Gerar timbre para a IA montar mesmo assim." : ""));
-  $("#results").innerHTML = rows.map((x, i) => `<button class="res" type="button" data-res="${i}">${x.capa ? `<img class="cover" src="${esc(x.capa)}" alt="" loading="lazy">` : `<span class="cover">${esc(initials(x.titulo))}</span>`}<span><b>${esc(x.titulo)}</b><small>${esc(x.artista)}${x.ano ? ` · ${esc(x.ano)}` : ""}</small></span>${x.db && !isMK() ? `<span class="pill ready">Timbre pronto</span>` : `<span class="pill ai">Gerar com IA</span>`}</button>`).join("");
+  $("#results").innerHTML = rows.map((x, i) => `<button class="res" type="button" data-res="${i}">${x.capa ? `<img class="cover" src="${esc(x.capa)}" alt="" loading="lazy">` : `<span class="cover">${esc(initials(x.titulo))}</span>`}<span><b>${esc(x.titulo)}</b><small>${esc(x.artista)}${x.ano ? ` · ${esc(x.ano)}` : ""}</small></span>${x.db && (!isMK() || x.db.partes_mk300) ? `<span class="pill ready">Timbre pronto</span>` : `<span class="pill ai">Gerar com IA</span>`}</button>`).join("");
 }
 function onSearchInput(){
   const q = $("#q").value.trim();
